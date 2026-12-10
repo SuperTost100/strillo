@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Urlo, UX round 1</title>
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--stw:190px;--hotw:250px;--g0:#fff;--g1:#f3f3f3;--g2:#e2e2e2;--g3:#c9c9c9;--g4:#767676;--g5:#555;--g6:#1f1f1f}
+html,body{height:100%;overflow:hidden}
+body{font:15px/1.4 system-ui,sans-serif;color:var(--g6);background:var(--g3);display:grid;grid-template-rows:1fr auto;height:100dvh}
+textarea{resize:none;field-sizing:content}
+button,textarea{font:inherit;color:inherit}
+button{background:var(--g0);border:1px solid var(--g4);border-radius:8px;padding:8px 14px;min-height:40px;cursor:pointer}
+button:hover{background:var(--g1)}
+button:focus-visible,textarea:focus-visible{outline:3px solid #4a7dff;outline-offset:2px}
+button.pri{background:var(--g6);color:#fff;border-color:var(--g6)}
+button.pri:hover{background:#000}
+button.link{border:0;background:none;text-decoration:underline;color:var(--g5)}
+small,.sub{font-size:13px;color:var(--g5)}
+
+/* the fake Mac */
+#stage{position:relative;overflow:hidden;background:var(--g3)}
+.menubar{position:absolute;inset:0 0 auto 0;height:28px;background:var(--g1);display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:13px;z-index:1}
+.win{position:absolute;background:var(--g0);border:1px solid #b5b5b5;border-radius:10px;overflow:hidden;transition:all .3s}
+.win::before{content:"";display:block;height:30px;background:var(--g2)}
+.win i{display:block;height:10px;background:var(--g2);border-radius:5px;margin:16px 24px 0}
+.w1{left:4%;top:60px;width:60%;bottom:8%}
+.w2{left:46%;top:120px;width:46%;bottom:16%}
+.has-strip .w1{width:44%}.has-strip .w2{left:30%;width:40%}
+
+.note{background:var(--g0);border:1px solid var(--g4);border-radius:10px;padding:12px 14px;text-align:left;display:block;width:100%;min-height:0}
+.note b{display:block;font-weight:600}
+.note.hot{background:var(--g6);color:#fff;border-color:var(--g6)}
+.note.hot .sub{color:#d5d5d5}
+
+/* A: side strip */
+.strip{position:absolute;top:28px;right:0;bottom:0;width:min(300px,52%);background:var(--g1);border-left:1px solid var(--g4);padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto;z-index:2}
+.strip h2{font-size:13px;font-weight:600;color:var(--g5);margin-top:8px}
+.strip>*{flex:none}
+.strip .addbtn{text-align:left;color:var(--g5)}
+
+/* B: one thing */
+.one{position:absolute;right:24px;bottom:28px;width:min(340px,calc(100% - 48px));z-index:2;transition:all .4s}
+.one .note{padding:18px 20px;position:relative;z-index:2}
+.one .note b{font-size:20px;line-height:1.25}
+.one.s2{width:min(480px,calc(100% - 48px))}.one.s2 .note{padding:26px 28px}.one.s2 .note b{font-size:30px}
+.one.s3{width:min(760px,calc(100% - 48px))}.one.s3 .note{padding:44px}.one.s3 .note b{font-size:clamp(34px,6vw,56px)}
+.one .pile{display:flex;justify-content:space-between;align-items:center;background:var(--g2);border:1px solid var(--g4);border-radius:0 0 10px 10px;margin:-8px 10px 0;padding:14px 12px 6px}
+.one .pile button{padding:4px 10px;min-height:34px}
+.one .rest{display:grid;gap:8px;margin-bottom:8px;max-height:calc(100dvh - 400px);min-height:120px;overflow:auto}
+
+/* C: stickies */
+.sticky{position:absolute;z-index:2;width:var(--stw);border-radius:2px;box-shadow:0 2px 6px #0003;touch-action:none;cursor:grab}
+.sticky.hot{width:var(--hotw);padding:20px}.sticky.hot b{font-size:22px;line-height:1.2}
+.plus{position:absolute;z-index:2;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;font-size:26px;padding:0}
+
+/* overlays */
+.over{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.add{background:#0005;align-items:flex-start;padding-top:10vh}
+.box{background:var(--g0);border-radius:14px;padding:18px;width:min(620px,100%);display:grid;gap:14px}
+.box textarea{width:100%;font-size:19px;padding:12px 14px;border:1px solid var(--g4);border-radius:10px}
+.got{border:1px dashed var(--g4);border-radius:10px;padding:14px;display:grid;gap:10px}
+.got h3{font-size:20px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.row.end{justify-content:flex-end}
+.yell{background:var(--g6);color:#fff;text-align:center;flex-direction:column;gap:26px}
+.yell h1{font-size:clamp(40px,9vw,110px);line-height:1.02;letter-spacing:-.02em;max-width:14ch;overflow-wrap:break-word}
+.yell.l2 h1{font-size:clamp(48px,11vw,140px)}
+.yell.l3 h1{font-size:clamp(56px,13.5vw,180px)}
+.yell p{font-size:20px}
+.yell button{color:var(--g6)}
+.yell .big{font-size:24px;font-weight:600;padding:16px 36px}
+.yell .link{color:#ddd}.yell .link:hover{background:none;color:#fff}
+.yell small{color:#bbb}
+@media (prefers-reduced-motion:no-preference){
+ .yell.l3 h1{animation:shake .5s infinite}
+ @keyframes shake{25%{transform:translate(-5px,3px)}75%{transform:translate(5px,-3px)}}
+ .yell.fa{animation:fa .35s ease-out}@keyframes fa{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}
+ .yell.fb{animation:fb .35s ease-out}@keyframes fb{from{clip-path:inset(60% 2% 4% 60% round 12px)}to{clip-path:inset(0)}}
+ .yell.fc{animation:fc .35s ease-out}@keyframes fc{from{transform:scale(.2) rotate(-6deg)}to{transform:none}}
+}
+.doing{position:absolute;z-index:3;background:var(--g0);border:2px solid var(--g6);border-radius:12px;padding:16px;width:min(320px,calc(100% - 48px));display:grid;gap:10px}
+.doing .time{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+.doing .row{justify-content:flex-start}
+.p-a{right:14px;top:44px}.p-b{right:24px;bottom:28px}.p-c{left:50%;top:50%;transform:translate(-50%,-50%)}
+
+.phone{width:min(330px,100%);height:min(640px,100%);background:var(--g1);border:8px solid var(--g6);border-radius:42px;padding:34px 18px 20px;display:flex;flex-direction:column;gap:14px;margin:auto;overflow:auto}
+.phone .kb{margin-top:auto;background:var(--g2);border-radius:12px;padding:14px;text-align:center;font-size:13px;color:var(--g5)}
+.phone textarea{font-size:17px;padding:12px;border:1px solid var(--g4);border-radius:10px;width:100%}
+#toast{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);background:var(--g6);color:#fff;border-radius:10px;padding:8px 8px 8px 16px;z-index:9;display:none;gap:12px;align-items:center;white-space:nowrap}
+#toast.on{display:flex}
+
+/* the mockup's own controls */
+#bar{background:var(--g0);border-top:1px solid var(--g4);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px}
+#bar .line{display:flex;gap:6px;overflow-x:auto;align-items:center}
+#bar button{flex:none;padding:5px 12px;min-height:40px;font-size:14px;border-color:var(--g3)}
+#bar button[aria-pressed=true]{background:var(--g6);color:#fff}
+#say{font-size:13px;color:var(--g5)}
+@media(min-width:900px){#bar{grid-template-columns:auto auto 1fr;align-items:center;gap:20px}}
+@media(max-width:700px){
+ :root{--stw:150px;--hotw:200px}
+ .w1,.has-strip .w1{left:3%;width:80%}.w2,.has-strip .w2{left:16%;width:80%}
+ .has-strip .w1,.has-strip .w2{width:44%;left:2%}
+}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<nav id="bar" aria-label="Mockup controls">
+  <div class="line" id="dirs"></div>
+  <div class="line" id="screens"></div>
+  <div id="say" aria-live="polite"></div>
+</nav>
+<script>
+const $ = s => document.querySelector(s)
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const EX = 'Scrivere a club entro domani alle 2. Molto importante.'
+const DIRS = {a:['A. Side strip','All your notes stay in a column on the right, above every window.'],
+              b:['B. One thing','Only the next note is on screen, and it grows as its deadline gets closer.'],
+              c:['C. Stickies','Every note is a sticky you drag anywhere. Important ones are bigger.']}
+const SCREENS = {work:'Working',add:'Add a note',yell:'It yells',doing:'Doing it',phone:'iPhone'}
+const CLOCK = {work:'Fri 11 Dec 12:00',add:'Thu 10 Dec 22:15',yell:'Fri 11 Dec 13:00',doing:'Fri 11 Dec 13:25',phone:''}
+const base = [
+ {t:'Consegnare la relazione di chimica',due:'Fri 18 Dec, 23:59'},
+ {t:'Chiamare la segreteria',due:'Mon 14 Dec, 9:00'},
+ {t:'Comprare il latte',due:null},
+ {t:'Idea: video sui font PostScript',due:null}]
+let gone = new Set(), added = [], club = {t:'Scrivere a club',due:'Today, 14:00',imp:true}
+let cur=club, dir='b', screen='work', level=1, size=1, open=false, later=false, asked=false, finished=false, draft='', got=null, pos={}
+
+/* Reads the sentence. Mockup only: the app will use Apple's date finder. */
+const NOW = new Date(2026,11,10,22,15)
+const WD = [['domenica','sunday'],['lunedì','lunedi','monday'],['martedì','martedi','tuesday'],['mercoledì','mercoledi','wednesday'],['giovedì','giovedi','thursday'],['venerdì','venerdi','friday'],['sabato','saturday']]
+function parse(text){
+  let s=' '+text.trim()+' ', d=null, h=null, m=0
+  const cut=re=>{const x=s.match(re); if(x) s=s.replace(re,' '); return x}
+  const not=cut(/(non|not)\s+(è\s+)?(molto\s+)?(importante|urgente|important|urgent)/i)
+  const imp=!!cut(/(molto|very)?\s*(importantissim[oa]|importante|urgente|important|urgent)/i)&&!not
+  const day=n=>{d=new Date(NOW);d.setDate(d.getDate()+n)}
+  let x
+  if(x=cut(/\s(entro|per|by|before)?\s*(dopodomani|domani|oggi|stasera|tomorrow|today|tonight)(?=[\s.,])/i)){
+    const w=x[2].toLowerCase(); day(w=='dopodomani'?2:/domani|tomorrow/.test(w)?1:0); if(/stasera|tonight/.test(w))h=23
+  } else if(x=cut(new RegExp('\\s(entro|per|by|on)?\\s*('+WD.flat().join('|')+')(?=[\\s.,])','i'))){
+    const i=WD.findIndex(a=>a.includes(x[2].toLowerCase())); day(((i-NOW.getDay()+7)%7)||7)
+  } else if(x=cut(/\s(entro|per)?\s*il\s+(\d{1,2})(?=[\s.,])/i)){
+    d=new Date(NOW.getFullYear(),NOW.getMonth(),+x[2]); if(d<NOW)d.setMonth(d.getMonth()+1)
+  }
+  if(x=cut(/\s(entro\s+)?(alle|le|at)\s+(\d{1,2})([:.](\d\d))?\s*(am|pm)?(?=[\s.,])/i)){
+    h=+x[3]; m=+(x[5]||0); if(x[6]?/pm/i.test(x[6])&&h<12:h>=1&&h<=7)h+=12
+    if(!d) day(h*60+m>NOW.getHours()*60+NOW.getMinutes()?0:1)
+  } else if(x=cut(/\s(mattina|pomeriggio|sera|morning|afternoon|evening)(?=[\s.,])/i)) h=/mat|mor/i.test(x[1])?9:/pom|aft/i.test(x[1])?15:20
+  if(d) d.setHours(h??18,m,0,0)
+  const t=s.replace(/[\s.,]+/g,' ').trim()
+  return {t:(t[0]||'').toUpperCase()+t.slice(1),d,imp}
+}
+const hm=d=>d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')
+const fmt=d=>d?d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')+', '+hm(d):null
+function plan(g){
+  if(!g.d) return 'Stays on screen and interrupts you once a day.'
+  const t=(g.imp?[5,2,1]:[1]).map(n=>new Date(g.d-n*36e5)).filter(x=>x>NOW).map(hm)
+  return (t.length?'Interrupts you at '+t.join(', ')+', then every 10 minutes':'Interrupts you every 10 minutes')+' until you act.'
+}
+const list=()=>[...(screen=='add'||screen=='phone'||finished?[]:[club]),...added,...base].filter(n=>!gone.has(n.t))
+
+function card(n,cls=''){
+  const hot=n.imp?' hot':''
+  return `<button class="note${hot} ${cls}" data-go="yell" data-n="${esc(n.t)}"><b>${esc(n.t)}</b><span class="sub">${n.due?esc(n.due)+(n===club?', 2 hours left':''):'No time set'}</span></button>`
+}
+const desk=()=>`<div class="menubar"><span>Finder &nbsp; File &nbsp; Edit</span><span>${CLOCK[screen]}</span></div>
+ <div class="win w1"><i style="width:60%"></i><i style="width:80%"></i><i style="width:72%"></i><i style="width:40%"></i></div>
+ <div class="win w2"><i style="width:50%"></i><i style="width:78%"></i><i style="width:66%"></i></div>`
+function notes(){
+  const l=list()
+  if(dir=='a'){
+    const due=l.filter(n=>n.due), any=l.filter(n=>!n.due)
+    return `<aside class="strip"><button class="addbtn" data-go="add">Add a note (⌥ Space)</button><h2>With a time</h2>${due.map(n=>card(n)).join('')}<h2>Any time</h2>${any.map(n=>card(n)).join('')}</aside>`
+  }
+  if(dir=='b'){
+    const rest=open?`<div class="rest">${l.slice(1).map(n=>card({...n,imp:false})).join('')}</div>`:''
+    return `<div class="one s${open?1:size}">${rest}${card({...l[0],due:l[0]===club?['','Today, 14:00, 2 hours left','Today, 14:00, 1 hour left','Today, 14:00, 20 minutes left'][size]:l[0].due})}
+     <div class="pile"><button class="link" data-do="open">${open?'Hide the others':(l.length-1)+' more'}</button><button data-go="add">Add</button></div></div>`
+  }
+  const P=[[58,14],[8,18],[30,52],[10,66],[62,60],[40,16],[36,74]]
+  return l.map((n,i)=>{const p=pos[n.t]||P[i%P.length];return card(n,'sticky').replace('<button',`<button data-t="${esc(n.t)}" style="left:min(${p[0]}%,calc(100% - ${n.imp?'var(--hotw)':'var(--stw)'} - 8px));top:${p[1]}%"`)}).join('')+`<button class="plus" data-go="add" aria-label="Add a note">+</button>`
+}
+function gotCard(){
+  if(!got||!got.t) return `<p class="sub">Say or type it in one sentence. What it understood appears here before you save.</p>`
+  return `<div class="got"><h3>${esc(got.t)}</h3><div class="chips"><button data-do="when">${got.d?esc(fmt(got.d)):'No time set'}</button><button data-do="imp">${got.imp?'Very important':'Normal'}</button></div><p class="sub">${plan(got)}</p></div>`
+}
+const addView=()=>`<div class="over add"><div class="box"><textarea id="in" rows="1" aria-label="New note" placeholder="What do you have to do?">${esc(draft)}</textarea>
+ <div id="got">${gotCard()}</div><div class="row end"><button data-go="work">Cancel</button><button class="pri" data-do="save">Save note</button></div></div></div>`
+function yellView(){
+  const left=['','1 hour left','50 minutes left','40 minutes left'][level]
+  return `<div class="over yell l${level} f${dir}" role="alertdialog" aria-label="${esc(cur.t)}"><p>${cur===club?left+', due today at 14:00':cur.due?'Due '+esc(cur.due):'No time set'}</p><h1>${esc(cur.t)}</h1>
+  ${later?`<div class="row"><button data-go="work">In 15 minutes</button><button data-go="work">At 13:30</button><button data-go="work">At 13:45</button><button data-do="later">Back</button></div>`
+  :`<div class="row"><button class="big" data-go="doing">Do it now</button><button data-do="later">Later</button></div><button class="link" data-do="done">I've already done it</button>`}
+  <small>Emergency exit: ⌃ ⌥ ⌘ Esc</small></div>`
+}
+function doingView(){
+  return `<div class="doing p-${asked?'c':dir}"><b>${esc(cur.t)}</b>${asked?`<p>You've been on it for 25 minutes. Is it finished?</p><div class="row"><button class="pri" data-do="done">Finished</button><button data-do="still">Still on it</button></div>`
+  :`<span class="time">24:38</span><span class="sub">Asks again at 25:00.</span><div class="row"><button class="pri" data-do="done">Finished</button></div>`}</div>`
+}
+function phoneView(){
+  return `<div class="over"><div class="phone"><b>Add a note</b><textarea id="in" rows="1" aria-label="New note" placeholder="Tap here and speak">${esc(draft)}</textarea><div id="got">${gotCard()}</div><button class="pri" data-do="save">Save note</button><div class="kb">Wispr Flow keyboard<br>Opens from the Action Button or a Home Screen icon</div></div></div>`
+}
+function render(focus){
+  const st=$('#stage'); st.className=dir=='a'&&screen!='phone'?'has-strip':''
+  st.innerHTML=(screen=='phone'?phoneView():desk()+(screen=='doing'?doingView():notes())+(screen=='add'?addView():screen=='yell'?yellView():''))+'<div id="toast" role="status"></div>'
+  $('#dirs').innerHTML=Object.entries(DIRS).map(([k,v])=>`<button data-dir="${k}" aria-pressed="${k==dir}">${v[0]}</button>`).join('')
+  $('#screens').innerHTML=Object.entries(SCREENS).map(([k,v])=>`<button data-go="${k}" aria-pressed="${k==screen}">${v}</button>`).join('')
+   +(screen=='yell'?`<button data-do="ignore">Ignore it${level==3?' (start over)':''}</button>`:'')
+   +(screen=='add'||screen=='phone'?`<button data-do="demo">Dictate the example</button>`:'')
+   +(screen=='doing'&&!asked?`<button data-do="ask">Skip to 25 minutes</button>`:'')
+   +(screen=='work'&&dir=='b'?`<button data-do="grow">Make time pass</button>`:'')
+  $('#say').textContent=screen=='phone'?'The same in all three directions.':DIRS[dir][1]
+  history.replaceState(null,'','#'+dir+'-'+screen)
+  if(focus&&$('#in')){$('#in').focus()}
+}
+function speak(){
+  if(!('speechSynthesis' in window))return
+  speechSynthesis.cancel()
+  const u=new SpeechSynthesisUtterance(cur.t+['',cur===club?'. Manca un\'ora.':'.','. Adesso.','! Adesso! Muoviti!'][level])
+  u.lang='it-IT';u.volume=[0,.35,.7,1][level];u.rate=[1,1,1.05,1.15][level];speechSynthesis.speak(u)
+}
+function go(s){
+  if('speechSynthesis' in window)speechSynthesis.cancel()
+  screen=s;later=false;asked=false;open=false;level=1
+  if(s=='yell'||s=='doing')finished=false
+  if(s=='add'||s=='phone'){draft='';got=null}
+  render(s=='add'); if(s=='yell')speak()
+}
+function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo?'<button data-do="undo">Undo</button>':''}`;t.classList.add('on');clearTimeout(toast.x);toast.x=setTimeout(()=>t.classList.remove('on'),6000)}
+let typing
+const acts={
+ open(){open=!open;render()}, grow(){size=size%3+1;open=false;render()}, later(){later=!later;render()},
+ ignore(){level=level%3+1;later=false;render();speak()}, ask(){asked=true;render()}, still(){asked=false;render()},
+ done(){if(cur===club)finished=true;else{added=added.filter(n=>n.t!=cur.t);gone.add(cur.t)}const t=cur.t;cur=club;go('work');toast('Finished: '+t)},
+ demo(){clearInterval(typing);let i=0;typing=setInterval(()=>{const el=$('#in');if(!el){clearInterval(typing);return}draft=EX.slice(0,++i);el.value=draft;got=parse(draft);$('#got').innerHTML=gotCard();if(i==EX.length)clearInterval(typing)},22)},
+ when(){const o=[null,new Date(2026,11,11,9),new Date(2026,11,11,14),new Date(2026,11,12,9)];const i=o.findIndex(x=>+x==+got.d);got.d=o[(i+1)%o.length];$('#got').innerHTML=gotCard()},
+ imp(){got.imp=!got.imp;$('#got').innerHTML=gotCard()},
+ save(){if(!got||!got.t){$('#in').focus();return}added.unshift({t:got.t,due:fmt(got.d),imp:got.imp});const ph=screen=='phone';go(ph?'phone':'work');toast('Saved: '+added[0].t,true)},
+ undo(){added.shift();render()}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return
+  if(b.dataset.moved){delete b.dataset.moved;return}
+  if(b.dataset.dir){dir=b.dataset.dir;size=1;open=false;render()}
+  else if(b.dataset.go){if(b.dataset.n)cur=list().find(n=>n.t==b.dataset.n)||club;else if(b.closest('#bar')&&screen!='yell')cur=club;go(b.dataset.go)}
+  else if(b.dataset.do)acts[b.dataset.do]()
+})
+document.addEventListener('input',e=>{if(e.target.id=='in'){clearInterval(typing);draft=e.target.value;got=parse(draft);$('#got').innerHTML=gotCard()}})
+document.addEventListener('keydown',e=>{
+  if(e.key=='Enter'&&e.target.id=='in'){e.preventDefault();acts.save()}
+  if(e.key=='Escape'&&screen=='add')go('work')
+  if(e.altKey&&e.code=='Space'){e.preventDefault();go('add')}
+})
+/* drag the stickies */
+let drag
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('.sticky');if(s)drag={s,x:e.clientX-s.offsetLeft,y:e.clientY-s.offsetTop,sx:e.clientX,sy:e.clientY}})
+document.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5&&!drag.on)return;drag.on=1
+  const r=$('#stage').getBoundingClientRect(),p=[(e.clientX-drag.x)/r.width*100,Math.max(4,(e.clientY-drag.y)/r.height*100)];drag.s.style.left=p[0]+'%';drag.s.style.top=p[1]+'%';pos[drag.s.dataset.t]=p})
+document.addEventListener('pointerup',()=>{if(drag?.on)drag.s.dataset.moved=1;drag=null})
+const h=location.hash.slice(1).split('-');if(DIRS[h[0]])dir=h[0];if(SCREENS[h[1]])screen=h[1]
+render()
+</script>
+</body>
+</html>
