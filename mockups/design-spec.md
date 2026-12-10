@@ -12,7 +12,7 @@ A note's urgency sets its size, color and face.
 
 | Time left | Look | Color | Width |
 | --- | --- | --- | --- |
-| More than 24 hours, or no time | A line in the sleeping note | Grey | 236 px, shared |
+| More than 24 hours, or no time | A line in the sleeping note, which is a small face until it's clicked | Grey | 62 px closed, 236 px open |
 | 24 hours or less | Small note, no face | Blue `#8fbdff` | 196 px |
 | 3 hours or less | Annoyed face | Amber `#ffb340` | 310 px |
 | 30 minutes or less, or late | Angry face | Red `#ff5242` | 470 px |

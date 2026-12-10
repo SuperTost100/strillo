@@ -54,7 +54,27 @@ struct NoteView: View {
     }
 }
 
-/// The sleeping note, which holds everything that can wait.
+/// The sleeping note, closed: a small face with the number of notes that can wait.
+struct PileFaceView: View {
+    var count: Int
+
+    var body: some View {
+        HStack(spacing: 7) {
+            FaceView(mood: .asleep, ink: Theme.quietText).frame(width: 26)
+            if count > 0 { Text("\(count)").font(.system(size: 12, weight: .semibold)).monospacedDigit() }
+        }
+        .padding(EdgeInsets(top: 5, leading: 10, bottom: 7, trailing: 11))
+        .foregroundStyle(Theme.quietText)
+        .background(Theme.quiet, in: .capsule)
+        .opacity(0.7)
+        .contentShape(.capsule)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(count == 1 ? "1 note can wait" : "\(count) notes can wait")
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// The sleeping note, open: the list of everything that can wait.
 struct PileView: View {
     var model: AppModel
     var maxHeight: CGFloat
@@ -65,26 +85,41 @@ struct PileView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 FaceView(mood: .asleep, ink: Theme.quietText).frame(width: 34)
-                Text(model.doingNote != nil ? "After this one" : "\(notes.count) can wait").font(.system(size: 13, weight: .semibold))
+                Text(notes.isEmpty ? "Nothing to do" : model.doingNote != nil ? "After this one" : "\(notes.count) can wait").font(.system(size: 13, weight: .semibold))
+                Spacer()
+                Button { model.isPileOpen = false } label: {
+                    Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).frame(width: 28, height: 28).contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.quietMuted)
+                .accessibilityLabel("Close")
             }
-            .padding(EdgeInsets(top: 0, leading: 8, bottom: 8, trailing: 8))
-            if CGFloat(notes.count) * 44 > maxHeight {
+            .padding(EdgeInsets(top: 0, leading: 8, bottom: 6, trailing: 0))
+            .contentShape(.rect)
+            .gesture(WindowDragGesture())
+            if notes.isEmpty {
+                Button("Add a note") { model.add() }.buttonStyle(.pill(.primary, height: 36, size: 14)).padding(8)
+            } else if CGFloat(notes.count) * 44 > maxHeight {
                 ScrollView { rows(notes) }.frame(height: maxHeight)
             } else {
                 rows(notes)
             }
         }
-        .padding(EdgeInsets(top: 12, leading: 8, bottom: 8, trailing: 8))
+        .padding(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
         .frame(width: 236, alignment: .leading)
         .foregroundStyle(Theme.quietText)
         .background(Theme.quiet, in: .rect(cornerRadius: 18))
         .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(Theme.line))
+        .onExitCommand { model.isPileOpen = false }
     }
 
     private func rows(_ notes: [Note]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(notes) { note in
-                Button { model.screen = .open(note.id) } label: {
+                Button {
+                    model.isPileOpen = false
+                    model.screen = .open(note.id)
+                } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(note.title).font(.system(size: 13.5, weight: .medium)).multilineTextAlignment(.leading)
                         if let when = When.short(note, model.now) {
@@ -150,7 +185,7 @@ struct DoingView: View {
         .padding(24)
         .frame(width: asking ? 460 : 300, alignment: .leading)
         .foregroundStyle(Theme.ink)
-        .background(Theme.green, in: .rect(cornerRadius: 34))
+        .background { RoundedRectangle(cornerRadius: 34).fill(Theme.green).gesture(WindowDragGesture()) }
         .environment(\.colorScheme, .light)
         .scaleEffect(isLeaving ? 0.2 : 1)
         .opacity(isLeaving ? 0 : 1)
@@ -160,25 +195,6 @@ struct DoingView: View {
     private func leave() {
         guard !reduceMotion else { return model.finish(note) }
         withAnimation(Theme.ease) { isLeaving = true } completion: { model.finish(note) }
-    }
-}
-
-struct EmptyNoteView: View {
-    var model: AppModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            FaceView(mood: .asleep, ink: Theme.quietText).frame(width: 54)
-            Text("Nothing to do").font(Theme.brand(20, 700))
-            Text("Add a note and Strillo wakes up when it's time.").fixedSize(horizontal: false, vertical: true)
-            Button("Add a note") { model.add() }.buttonStyle(.pill(.primary)).padding(.top, 2)
-        }
-        .font(.system(size: 14))
-        .padding(20)
-        .frame(width: 260, alignment: .leading)
-        .foregroundStyle(Theme.quietText)
-        .background(Theme.quiet, in: .rect(cornerRadius: 22))
-        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(Theme.line))
     }
 }
 

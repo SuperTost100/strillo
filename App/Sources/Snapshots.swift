@@ -33,7 +33,7 @@ enum Snapshots {
             shot("note-today", NoteView(note: notes[2], now: model.now))
             shot("pile", PileView(model: model, maxHeight: 600))
             shot("doing", DoingView(model: model, note: club, doing: doing))
-            shot("empty", EmptyNoteView(model: model))
+            shot("pile-face", PileFaceView(count: 4))
             shot("no-access", NoAccessView())
             shot("toast", ToastView(model: model, toast: .init(text: "Finished: Write to the club", undo: {})))
             shot("add", EditorView(model: model), size: small)
@@ -107,6 +107,10 @@ enum Snapshots {
         await step("Yell at a finished note") { model.begin(find("Scrivere a Luca")); model.finish(find("Scrivere a Luca")) }
         await step("Finished notes") { model.screen = .finished }
         await step("Put back") { await click("Put back") }
+        await step("Open the sleeping note") { model.screen = .none; model.isPileOpen = true }
+        await step("Drag it") { model.pilePosition = CGPoint(x: 400, y: 900) }
+        await step("Open a note from it") { await click("Buy milk") }
+        await step("Close it") { await click("Close") }
         await step("Everything done") { model.screen = .none; model.notes.forEach(model.finish) }
     }
 

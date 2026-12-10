@@ -70,6 +70,9 @@ final class PanelContent: NSHostingView<AnyView> {
 final class Windows: NSObject, NSWindowDelegate {
     private let model: AppModel
     private var panels: [String: Panel] = [:]
+    /// Where each panel was last put. A panel only moves when this changes, so it stays where the user drags it.
+    private var targets: [String: NSRect] = [:]
+    private var moved: Task<Void, Never>?
     /// Where notes the user hasn't dragged were put, so they don't wander when others come and go.
     private var spots: [Note.ID: (urgency: Urgency, corner: CGPoint)] = [:]
     private var overlay: (screen: AppModel.Screen, panel: Panel)?
@@ -84,7 +87,30 @@ final class Windows: NSObject, NSWindowDelegate {
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.sync() }
         }
+        NotificationCenter.default.addObserver(forName: NSWindow.didMoveNotification, object: nil, queue: .main) { [weak self] note in
+            let window = note.object as? NSWindow
+            MainActor.assumeIsolated { self?.userMoved(window) }
+        }
+        // A click in another app closes the list of waiting notes.
+        NSEvent.addGlobalMonitorForEvents(matching: .leftMouseDown) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.model.isPileOpen == true { self?.model.isPileOpen = false } }
+        }
         observe()
+    }
+
+    /// Remembers where the user dragged the doing note or the open pile, once they let go.
+    private func userMoved(_ window: NSWindow?) {
+        guard NSEvent.pressedMouseButtons & 1 == 1, let key = panels.first(where: { $0.value === window })?.key, ["doing", "pile"].contains(key) else { return }
+        moved?.cancel()
+        moved = Task {
+            while NSEvent.pressedMouseButtons & 1 == 1 { try? await Task.sleep(for: .milliseconds(100)) }
+            guard !Task.isCancelled, let frame = panels[key]?.frame else { return }
+            if key == "pile" {
+                model.pilePosition = CGPoint(x: frame.maxX, y: frame.minY)
+            } else if let id = model.doing?.noteID, !model.isAsking {
+                model.move(id, to: CGPoint(x: frame.minX, y: frame.maxY))
+            }
+        }
     }
 
     private func observe() {
@@ -115,12 +141,18 @@ final class Windows: NSObject, NSWindowDelegate {
             let content = panel.show(view)
             configure(content)
             let target = frame(content.intrinsicContentSize)
-            if panel.frame != target { panel.setFrame(target, display: true) }
+            if targets[key] != target {
+                panel.setFrame(target, display: true)
+                targets[key] = target
+            }
             panel.invalidateShadow()
             panels[key] = panel
             if !panel.isVisible { panel.orderFrontRegardless() }
         }
-        func corner(_ size: NSSize) -> NSRect { NSRect(x: area.maxX - size.width, y: area.minY, width: size.width, height: size.height) }
+        func pile(_ size: NSSize) -> NSRect {
+            let corner = model.pilePosition ?? CGPoint(x: area.maxX, y: area.minY)
+            return keepOnScreen(NSRect(x: corner.x - size.width, y: corner.y, width: size.width, height: size.height))
+        }
 
         if model.access == .denied, model.screen != .hello {
             show("no access", NoAccessView()) { NSRect(x: area.maxX - $0.width, y: area.maxY - $0.height, width: $0.width, height: $0.height) }
@@ -129,7 +161,10 @@ final class Windows: NSObject, NSWindowDelegate {
             for note in model.imminent.reversed() {
                 show(note.id, NoteView(note: note, now: model.now)) { content in
                     content.onClick = { [model] in model.screen = .open(note.id) }
-                    content.onMove = { [model] frame in model.move(note.id, to: CGPoint(x: frame.minX, y: frame.maxY)) }
+                    content.onMove = { [model, weak self] frame in
+                        self?.targets[note.id] = frame
+                        model.move(note.id, to: CGPoint(x: frame.minX, y: frame.maxY))
+                    }
                 } frame: { place(note, $0) }
             }
             if let note = model.doingNote, let doing = model.doing {
@@ -137,12 +172,17 @@ final class Windows: NSObject, NSWindowDelegate {
                     if model.isAsking { return NSRect(x: mainFrame.midX - size.width / 2, y: mainFrame.midY - size.height / 2, width: size.width, height: size.height) }
                     return place(note, size)
                 }
-                panels["doing"]?.isMovableByWindowBackground = true
             }
-            if !model.waiting.isEmpty {
-                show("pile", PileView(model: model, maxHeight: mainFrame.height * 0.56), frame: corner)
-            } else if model.notes.isEmpty {
-                show("empty", EmptyNoteView(model: model), frame: corner)
+            if model.isPileOpen {
+                show("pile", PileView(model: model, maxHeight: mainFrame.height * 0.56), frame: pile)
+            } else if !model.waiting.isEmpty || model.notes.isEmpty {
+                show("face", PileFaceView(count: model.waiting.count)) { content in
+                    content.onClick = { [model] in model.isPileOpen = true }
+                    content.onMove = { [model, weak self] frame in
+                        self?.targets["face"] = frame
+                        model.pilePosition = CGPoint(x: frame.maxX, y: frame.minY)
+                    }
+                } frame: { pile($0) }
             }
         }
         if let toast = model.toast {
@@ -153,7 +193,16 @@ final class Windows: NSObject, NSWindowDelegate {
         for (key, panel) in panels where !wanted.contains(key) {
             panel.orderOut(nil)
             panels[key] = nil
+            targets[key] = nil
         }
+    }
+
+    /// Moves a frame back inside the screen that its middle is on, or the nearest thing to it.
+    private func keepOnScreen(_ frame: NSRect) -> NSRect {
+        let middle = NSPoint(x: frame.midX, y: frame.midY)
+        let screen = NSScreen.screens.first { $0.frame.contains(middle) } ?? NSScreen.screens.first { $0.frame.intersects(frame) } ?? NSScreen.screens.first
+        guard let area = screen?.visibleFrame else { return frame }
+        return NSRect(x: max(min(frame.minX, area.maxX - frame.width), area.minX), y: max(min(frame.minY, area.maxY - frame.height), area.minY), width: frame.width, height: frame.height)
     }
 
     /// Where a note goes: where the user left it, or the emptiest place near the middle for urgent notes and near the top right for the others.
@@ -161,10 +210,7 @@ final class Windows: NSObject, NSWindowDelegate {
         let urgency = note.urgency(at: model.now)
         let spot = spots[note.id].flatMap { $0.urgency == urgency ? $0.corner : nil }
         if let corner = model.states[note.id]?.position ?? spot {
-            let frame = NSRect(x: corner.x, y: corner.y - size.height, width: size.width, height: size.height)
-            if let screen = NSScreen.screens.first(where: { $0.frame.intersects(frame) })?.visibleFrame {
-                return NSRect(x: max(min(frame.minX, screen.maxX - size.width), screen.minX), y: max(min(frame.minY, screen.maxY - size.height), screen.minY), width: size.width, height: size.height)
-            }
+            return keepOnScreen(NSRect(x: corner.x, y: corner.y - size.height, width: size.width, height: size.height))
         }
         let area = mainFrame.insetBy(dx: 24, dy: 24)
         let goal = urgency == .urgent ? NSPoint(x: area.midX, y: area.midY + area.height * 0.15) : NSPoint(x: area.maxX, y: area.maxY)

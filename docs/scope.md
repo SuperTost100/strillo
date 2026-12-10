@@ -41,6 +41,11 @@ Strillo, called Urlo in the mockups, is a Mac notes app that keeps Tost's notes 
 - The name is Strillo.
 - The iPhone app and the iPhone shortcut come later, because they aren't a priority.
 
+## Changed on 2026-12-10, after testing 0.0.1 dev
+
+- **The sleeping note is closed until it's clicked.** "The notes that can wait are too prominent and cannot be moved." It's now a small face with a number, which opens into the list and can be dragged anywhere.
+- **The voice has to be more aggressive.** Tost is choosing between four samples.
+
 ## What the checks on 2026-12-10 showed
 
 Six sentences were tested on Tost's Mac (macOS 27.2).

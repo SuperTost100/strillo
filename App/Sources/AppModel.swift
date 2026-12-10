@@ -52,6 +52,10 @@ struct NoteState: Codable, Equatable {
     private(set) var toast: Toast?
     var yell: Yell?
     var screen = Screen.none
+    /// The sleeping note is a small face until it's clicked.
+    var isPileOpen = false
+    /// Its bottom right corner, where the user dragged it.
+    var pilePosition: CGPoint? { didSet { remember("pile", pilePosition) } }
     private(set) var doing: Doing? { didSet { remember("doing", doing) } }
     private(set) var states: [Note.ID: NoteState] { didSet { remember("notes", states) } }
 
@@ -70,6 +74,7 @@ struct NoteState: Codable, Equatable {
         access = store.access
         states = Self.recall("notes", defaults) ?? [:]
         doing = Self.recall("doing", defaults)
+        pilePosition = Self.recall("pile", defaults)
         store.onChange = { [weak self] in Task { await self?.reload() } }
     }
 
@@ -287,6 +292,7 @@ struct NoteState: Codable, Equatable {
 
     func add() {
         guard yell == nil else { return }
+        isPileOpen = false
         screen = access == .granted ? .add : .hello
     }
 
