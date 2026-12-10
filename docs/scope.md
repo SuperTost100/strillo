@@ -17,11 +17,12 @@ Urlo (working name) is a Mac notes app that keeps Tost's notes in sight and inte
 - "Do it now" shrinks the note to a timer, which asks after 25 minutes whether he has finished.
 - A deadline ("entro domani alle 2") yells early: 5, 2 and 1 hours before when it's very important, 1 hour before when it isn't. After that it yells every 10 minutes.
 
-## Still open
+## Decided after UX round 2
 
-- Whether stickies stay on top of the windows or step aside to the screen edge.
-- Whether an exact time ("domani alle 9") yells at that time instead of early.
-- Whether a note can be marked so it never interrupts.
+- **The notes should overwhelm him.** "I must feel overwhelmed therefore I complete those." Stickies stay on top of every window, and the menu has no "Hide notes" command.
+- **Sleep:** no yelling while he sleeps. A yell that would land at night comes the evening before. The hours are still open.
+- **Deadlines and exact times:** "entro domani alle 9" yells early, "domani alle 9" yells at 9:00.
+- **"Just a note"** marks a note that stays visible and never interrupts.
 
 ## What the checks on 2026-12-10 showed
 
