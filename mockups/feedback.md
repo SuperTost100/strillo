@@ -52,3 +52,11 @@ Three looks (paper, loud type, face) on three screens (notes, add a note, it yel
 - Notes due in more than a day are small and grey. Notes due within a day are blue, without a face.
 - "Do it now" calms every other note until the task is finished.
 - The face is gone from the add box.
+
+## UI round 2
+
+| Topic | What Tost said | Meaning |
+| --- | --- | --- |
+| Chill notes | "One sleeping" | One sleeping note in the corner |
+| Font and colors | "Yes" | Settled, and the full mockup comes next |
+| Public | "this should be a public repo and a public tool" | Public once it works and the README preview is approved |

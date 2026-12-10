@@ -30,6 +30,12 @@ Urlo (working name) is a Mac notes app that keeps Tost's notes in sight and inte
 - **Calm notes fade back.** "Chill tasks, which are not imminent, should be less prominent." The overwhelm comes from the urgent notes only.
 - **Sleep:** quiet from midnight to 8:00. A yell that would land then comes at 23:00 the evening before. The hours can be changed in the settings.
 
+## Decided after UI round 2
+
+- Notes that can wait share one sleeping note in the corner.
+- The font and the colors stay as they are. `mockups/app/` is the reference for building.
+- **Public:** "this should be a public repo and a public tool. It's just useful. Why gatekeep it?" Nothing in the app may assume one person's language, voice or setup.
+
 ## What the checks on 2026-12-10 showed
 
 Six sentences were tested on Tost's Mac (macOS 27.2).
