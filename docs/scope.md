@@ -20,9 +20,15 @@ Urlo (working name) is a Mac notes app that keeps Tost's notes in sight and inte
 ## Decided after UX round 2
 
 - **The notes should overwhelm him.** "I must feel overwhelmed therefore I complete those." Stickies stay on top of every window, and the menu has no "Hide notes" command.
-- **Sleep:** no yelling while he sleeps. A yell that would land at night comes the evening before. The hours are still open.
+- **Sleep:** no yelling while he sleeps. A yell that would land at night comes the evening before.
 - **Deadlines and exact times:** "entro domani alle 9" yells early, "domani alle 9" yells at 9:00.
 - **"Just a note"** marks a note that stays visible and never interrupts.
+
+## Decided after UI round 1
+
+- **Look:** Face. Notes are characters that get angry as time runs out, and the yell is a mouth that fills the screen.
+- **Calm notes fade back.** "Chill tasks, which are not imminent, should be less prominent." The overwhelm comes from the urgent notes only.
+- **Sleep:** quiet from midnight to 8:00. A yell that would land then comes at 23:00 the evening before. The hours can be changed in the settings.
 
 ## What the checks on 2026-12-10 showed
 

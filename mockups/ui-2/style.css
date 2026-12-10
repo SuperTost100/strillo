@@ -1,0 +1,22 @@
+/* round 2: calm notes fade back, only urgent ones have a face */
+[data-look="3"] .q{--z:0;--w:156px;background:#fbfbfbeb;color:#3d3d3d;border-radius:12px;padding:8px 12px 9px;box-shadow:0 0 0 1px #00000024}
+[data-look="3"] .q .t,.pile .t{font:500 13.5px/1.25 var(--sys)}
+.q .m,.pile .m{font-size:11.5px;color:#6a6a6a;margin-top:2px}
+[data-theme=dark] .q{background:#2c2d30eb!important;color:#c9c9c9!important;box-shadow:0 0 0 1px #ffffff1c!important}
+[data-theme=dark] .q .m,[data-theme=dark] .pile .m{color:#a2a2a2}
+[data-look="3"] .z1{--w:196px;border-radius:18px;padding:13px 16px 14px;box-shadow:0 6px 14px #00000030}
+[data-look="3"] .z1 .t{font-size:18px}
+.pile{position:absolute;right:20px;bottom:20px;z-index:6;width:236px;background:#fbfbfbeb;color:#3d3d3d;border-radius:18px;padding:12px 8px 8px;box-shadow:0 0 0 1px #00000024}
+[data-theme=dark] .pile{background:#2c2d30eb;color:#c9c9c9;box-shadow:0 0 0 1px #ffffff1c}
+.pile header{display:flex;align-items:center;gap:10px;padding:0 8px 8px;font:600 13px var(--sys)}
+.pile svg{width:34px}.pile .ln{stroke:currentColor}
+.pile button{display:block;width:100%;text-align:left;padding:6px 8px;border-radius:8px}
+.pile button:hover{background:#8881}
+.pile .m{display:block;font:500 11.5px var(--sys)}
+[data-look="3"] .panel{margin-top:auto;padding-top:28px}
+[data-look="3"] .n.doing{--z:3;--w:300px;background:#86dba6;border-radius:34px;padding:24px;cursor:default}
+.doing .t{font-weight:750;font-size:28px;line-height:1.02}.doing svg{width:96px!important;margin-bottom:12px}
+.doing .clock{font:700 40px/1 var(--sys);font-variant-numeric:tabular-nums;margin:12px 0 2px}
+.doing .m{margin:0 0 16px!important}
+.doing .btn{background:#1f1014;color:#fff}
+@container (max-width:700px){[data-look="3"] .q{--w:112px;padding:6px 9px}[data-look="3"] .q .t{font-size:12px}[data-look="3"] .z1{--w:130px}[data-look="3"] .z1 .t{font-size:15px}.pile{width:190px;right:10px;bottom:10px}.pile button{padding:3px 8px}[data-look="3"] .n.doing{--w:220px;padding:18px}.doing .t{font-size:22px}}

@@ -38,3 +38,17 @@ Tost's verdicts on each round, in his words.
 ## What UI round 1 shows
 
 Three looks (paper, loud type, face) on three screens (notes, add a note, it yells), in light and dark.
+
+## UI round 1
+
+| Topic | What Tost said | Meaning |
+| --- | --- | --- |
+| Look | "The faces are awesome but there are too many eyes. It's overwhelming. Chill tasks, which are not imminent, should be less prominent." | Face, with eyes on urgent notes only |
+| Sleep | "Yes" | Quiet from midnight to 8:00 |
+
+## What UI round 2 changed
+
+- Only notes due within 3 hours, or late, have a face.
+- Notes due in more than a day are small and grey. Notes due within a day are blue, without a face.
+- "Do it now" calms every other note until the task is finished.
+- The face is gone from the add box.

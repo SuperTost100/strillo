@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Urlo, UI round 2</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap">
+<link rel="stylesheet" href="../ui-1/style.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="stage"></main>
+<nav id="bar" aria-label="Mockup controls"></nav>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const D=(d,h,m=0)=>new Date(2026,11,d,h,m)
+const VARS={quiet:'1. Quiet notes',pile:'2. One sleeping note'}, SCREENS={notes:'Notes',add:'Add a note',yell:'It yells',doing:'Doing it'}
+const STEPS=[D(10,22,15),D(11,9,30),D(11,12,30),D(11,13,40)], LATER=['In 15 minutes','In 1 hour','Tonight at 20:00']
+let look=3,vr='quiet',screen='notes',theme='light',step=2,level=1,later=false,gone=null,draft='',got=null
+const N=(t,due,x,y,r,o={})=>({t,due,x,y,r,...o})
+let notes=[
+ N('Chiamare la segreteria',D(11,12),4,9,0),
+ N('Scrivere a club',D(11,14),52,12,0,{imp:true}),
+ N('Restituire il libro di analisi',D(11,18),44,54,0),
+ N('Rispondere a Marta',D(12,10),63,66,0),
+ N('Consegnare la relazione di chimica',D(14,23,59),99,24,0),
+ N('Comprare il latte',null,99,52,0),
+ N('Cambiare la lampadina',null,99,61,0),
+ N('Video sui font PostScript',null,99,39,0,{quiet:true}),
+ N('Regalo per papà',D(20,18),99,11,0)]
+const clock=()=>screen=='add'?STEPS[0]:screen=='yell'?D(11,13,(level-1)*10):screen=='doing'?D(11,13,24):STEPS[step]
+const hm=d=>d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')
+const day=d=>d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')
+const fmt=d=>day(d)+', '+hm(d)
+const hours=n=>n.due?(n.due-clock())/36e5:Infinity
+function span(h){const m=Math.round(Math.abs(h)*60),H=Math.floor(m/60),M=m%60;return[H?H+' h':'',M?M+' min':''].filter(Boolean).join(' ')||'0 min'}
+function when(n){if(!n.due)return n.quiet?'Just a note':'No time set';const h=hours(n);return h<0?'Late by '+span(h):h<24?hm(n.due)+', '+span(h)+' left':fmt(n.due)}
+const size=n=>{const h=hours(n);return h<=.5?3:h<=3?2:h<=24?1:0}
+/* Reads the sentence. Mockup only: the app will use Apple's date finder. */
+const WD = [['domenica','sunday'],['lunedì','lunedi','monday'],['martedì','martedi','tuesday'],['mercoledì','mercoledi','wednesday'],['giovedì','giovedi','thursday'],['venerdì','venerdi','friday'],['sabato','saturday']]
+function parse(text){
+  const NOW=clock(), by=/\s(entro|by|before)\s/i.test(' '+text); let s=' '+text.trim()+' ', d=null, h=null, m=0, x
+  const cut=re=>{const x=s.match(re); if(x) s=s.replace(re,' '); return x}
+  const not=cut(/(non|not)\s+(è\s+)?(molto\s+)?(importante|urgente|important|urgent)/i)
+  const imp=!!cut(/(molto|very)?\s*(importantissim[oa]|importante|urgente|important|urgent)/i)&&!not
+  const add=n=>{d=new Date(NOW);d.setDate(d.getDate()+n)}
+  if(x=cut(/\s(?:fra|tra|in)\s+(un[a']?|\d+)\s*(ora|ore|hours?|minuti|minutes?)(?=[\s.,])/i)||s.match(/\s(?:fra|tra)\s+(un)'(ora)(?=[\s.,])/i)){
+    s=s.replace(x[0],' '); const n=+x[1]||1; d=new Date(+NOW+n*(/min/i.test(x[2])?6e4:36e5)); h=d.getHours(); m=d.getMinutes()
+  } else if(x=cut(/\s(entro|per|by|before)?\s*(dopodomani|domani|oggi|stasera|tomorrow|today|tonight)(?=[\s.,])/i)){
+    const w=x[2].toLowerCase(); add(w=='dopodomani'?2:/domani|tomorrow/.test(w)?1:0); if(/stasera|tonight/.test(w))h=20
+  } else if(x=cut(new RegExp('\\s(entro|per|by|on)?\\s*('+WD.flat().join('|')+')(?=[\\s.,])','i'))){
+    const i=WD.findIndex(a=>a.includes(x[2].toLowerCase())); add(((i-NOW.getDay()+7)%7)||7)
+  } else if(x=cut(/\s(entro|per)?\s*il\s+(\d{1,2})(?=[\s.,])/i)){
+    d=new Date(NOW.getFullYear(),NOW.getMonth(),+x[2]); if(d<NOW)d.setMonth(d.getMonth()+1)
+  }
+  if(h==null&&(x=cut(/\s(entro\s+)?(alle|le|at)\s+(\d{1,2})([:.](\d\d))?\s*(am|pm)?(?=[\s.,])/i))){
+    h=+x[3]; m=+(x[5]||0); if(x[6]?/pm/i.test(x[6])&&h<12:h>=1&&h<=7)h+=12
+    if(!d) add(h*60+m>NOW.getHours()*60+NOW.getMinutes()?0:1)
+  } else if(h==null&&(x=cut(/\s(mattina|pomeriggio|sera|morning|afternoon|evening)(?=[\s.,])/i))) h=/mat|mor/i.test(x[1])?9:/pom|aft/i.test(x[1])?15:20
+  if(d) d.setHours(h??18,m,0,0)
+  const t=s.replace(/[\s.,]+/g,' ').trim()
+  return {t:(t[0]||'').toUpperCase()+t.slice(1),due:d,imp,by}
+}
+function plan(g){
+  if(!g.due) return g.quiet?'Stays on screen and never interrupts you.':'Stays on screen and interrupts you once a day.'
+  if(g.by===false) return 'Yells '+(g.due.toDateString()==clock().toDateString()?'':'on '+day(g.due)+' ')+'at '+hm(g.due)+', then every 10 minutes until you act.'
+  const awake=x=>x.getHours()<8?D(x.getDate()-1,23):x
+  const t=[...new Set((g.imp?[5,2,1]:[1]).map(n=>+awake(new Date(g.due-n*36e5))))].map(x=>new Date(x)).filter(x=>x>clock())
+  return (t.length?'Yells '+[...new Set(t.map(day))].map(d=>(d==day(g.due)?'at ':'on '+d+' at ')+t.filter(x=>day(x)==d).map(hm).join(', ')).join(' and ')+', then every 10 minutes':'Yells every 10 minutes')+' until you act.'
+}
+
+
+function face(z){
+  const eyes=z==0?'<path class="ln" d="M18 26q12 9 24 0M58 26q12 9 24 0"/>':`<circle class="eye" cx="30" cy="26" r="${12+z*2}"/><circle class="eye" cx="70" cy="26" r="${12+z*2}"/><g class="pup"><circle cx="30" cy="26" r="${8-z}"/><circle cx="70" cy="26" r="${8-z}"/></g>`
+  const brow=z<2?'':`<path class="ln" style="stroke-width:${z+4}" d="M12 ${z==3?2:8}L46 ${z==3?16:15}M88 ${z==3?2:8}L54 ${z==3?16:15}"/>`
+  const mouth=['<path class="ln" d="M40 48q10 5 20 0"/>','<path class="ln" d="M38 54h24"/>','<ellipse class="hole" cx="50" cy="60" rx="15" ry="10"/>','<path class="hole" d="M16 56q34-14 68 0q2 38-34 38T16 56z"/><path class="tooth" d="M24 53q26-8 52 0l-2 9q-24-6-48 0z"/><path class="tong" d="M34 88q16-16 32 0q-16 9-32 0z"/>'][z]
+  return `<svg viewBox="0 0 100 ${[56,62,74,96][z]}" aria-hidden="true">${eyes}${brow}${mouth}</svg>`
+}
+const bigEyes=()=>{const s=[0,8,16,24][level];return `<svg class="eyes" viewBox="0 0 400 130" aria-hidden="true"><circle class="eye" cx="120" cy="82" r="46"/><circle class="eye" cx="280" cy="82" r="46"/><g class="pup big-p"><circle cx="120" cy="82" r="${22-level*3}"/><circle cx="280" cy="82" r="${22-level*3}"/></g><path class="ln" style="stroke-width:20" d="M48 ${38-s}L176 ${46+s}M352 ${38-s}L224 ${46+s}"/></svg>`}
+/* splits a title into short lines that get stretched to the full width */
+function lines(t,max){const out=[];t.split(' ').forEach(w=>{const l=out.at(-1);l&&(l+' '+w).length<=max?out[out.length-1]+=' '+w:out.push(w)});return out}
+const split=(t,max)=>lines(t,max).map((l,i)=>`<span style="--i:${i}">${esc(l)}</span>`).join('')
+
+const desk=()=>`<div class="menubar"><b class="hide">Pages</b><span class="hide">File</span><span class="hide">Edit</span><span class="sp"></span><b>Urlo ${notes.length}</b><span>${day(clock())} ${hm(clock())}</span></div>
+<section class="win w1" aria-hidden="true"><header><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Orario delle lezioni</span></header><div><h4>Orario, primo semestre</h4><p>Lunedì: Analisi 8:30, Chimica 11:30</p><p>Martedì: Informatica 10:00, Analisi 14:30</p><p>Mercoledì: Chimica 8:30, laboratorio 13:00</p><p>Giovedì: Informatica 8:30</p><p>Venerdì: Analisi 10:00, tutorato 16:00</p></div></section>
+<section class="win w2" aria-hidden="true"><header><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>Relazione di chimica</span></header><div><h4>Titolazione acido-base</h4><p>Lo scopo dell'esperienza è determinare la concentrazione di una soluzione di acido cloridrico, usando una soluzione di idrossido di sodio a titolo noto e la fenolftaleina come indicatore.</p><p>Dopo aver avvinato la buretta, abbiamo azzerato il livello e aggiunto la base goccia a goccia, agitando la beuta fino al viraggio.</p><p>Abbiamo ripetuto la misura tre volte, scartando la prima perché il volume aggiunto superava il punto di equivalenza.</p></div></section>`
+const club=()=>notes.find(n=>n.t=='Scrivere a club')
+const calm=n=>(screen=='doing'&&n!==club())||size(n)==0
+const meta=n=>n.due?`<span class="m">${esc(when(n))}</span>`:''
+function stickies(){
+  const one=notes.map((n,i)=>{
+    const at=`left:min(${n.x}%,calc(100% - var(--w) - 12px));top:${n.y}%`
+    if(screen=='doing'&&n===club())return `<div class="n doing" style="${at}">${happy()}<span class="t">${esc(n.t)}</span><div class="clock">24:38</div><span class="m">Asks if you've finished at 25:00</span><button class="btn" data-do="done">Finished</button></div>`
+    const z=size(n)
+    if(calm(n))return vr=='pile'?'':`<button class="n q" data-i="${i}" style="${at}"><span class="t">${esc(n.t)}</span>${meta(n)}</button>`
+    return `<button class="n z${z}" data-i="${i}" style="${at}">${z>1?face(z):''}<span class="t">${esc(n.t)}</span>${meta(n)}</button>`}).join('')
+  const c=notes.filter(calm)
+  return one+(vr=='pile'&&c.length?`<aside class="pile"><header>${face(0)}${screen=='doing'?'After this one':c.length+' can wait'}</header>${c.map(n=>`<button data-i="${notes.indexOf(n)}"><span class="t">${esc(n.t)}</span>${meta(n)}</button>`).join('')}</aside>`:'')
+}
+const happy=()=>'<svg viewBox="0 0 100 66" aria-hidden="true"><circle class="eye" cx="30" cy="24" r="15"/><circle class="eye" cx="70" cy="24" r="15"/><g class="pup"><circle cx="30" cy="24" r="8"/><circle cx="70" cy="24" r="8"/></g><path class="ln" d="M36 52q14 12 28 0"/></svg>'
+function gotView(){
+  if(!got||!got.t)return '<p>Say or type what you have to do, and when.</p>'
+  return `<h2>${esc(got.t)}</h2><div class="chips"><button class="chip" data-do="when">${got.due?esc(fmt(got.due)):'No time set'}</button><button class="chip" data-do="imp" aria-pressed="${got.imp}">${got.imp?'Very important':'Normal'}</button></div><p>${plan(got)}</p>`
+}
+const addView=()=>`<div class="over scrim"><div class="panel"><textarea id="in" rows="1" aria-label="New note" placeholder="What do you have to do?">${esc(draft)}</textarea><div class="got" id="got">${gotView()}</div><div class="act"><button class="btn" data-go="notes">Cancel</button><button class="btn pri" data-do="save">Save note</button></div></div></div>`
+const btns=()=>later?`<div class="act2" style="justify-content:inherit">${LATER.map(l=>`<button class="btn lt" data-do="snooze">${l}</button>`).join('')}<button class="btn" data-do="later">Back</button></div>`:`<div class="act2" style="justify-content:inherit"><button class="btn big pri" data-do="start">Do it now</button><button class="btn lt" data-do="later">Later</button><button class="btn" data-do="done">Already done</button></div>`
+const left=()=>`${span(hours(club()||{due:D(11,14)}))} left, due today at 14:00`
+function yellView(){
+  const t='Scrivere a club',x='<span class="esc kb">Emergency exit: ⌃ ⌥ ⌘ Esc</span>'
+  if(look==1){const c=['#fdf0a0','#ffdc3d','#ff8fc0','#ff6a3d'],n=[0,16,32,60][level]
+    const sh=Array.from({length:n},(_,i)=>{const rx=(i*75.488+4)%100,ry=(i*56.984+8)%100,w=200+(i*53)%160;return `<div class="sheet" aria-hidden="true" style="--i:${i};--w:min(${w}px,34cqw);--p:${c[(i*3+(i>>2))%4]};--r:${((i*37)%34)-17}deg;left:calc(${rx}% - 100px);top:calc(${ry}% - 70px);min-height:min(${w*.8}px,30cqw)">${t}</div>`}).join('')
+    return `<div class="over scrim" role="alertdialog" aria-label="${t}" style="overflow:hidden">${sh}<div class="sheet main" style="--i:${Math.min(n,10)};--r:-1.5deg"><span class="m">${left()}</span><h1>${t}</h1>${btns()}${x}</div></div>`}
+  if(look==2)return `<div class="poster l${level}" role="alertdialog" aria-label="${t}"><span class="m">${left()}</span><h1>${split(t,10)}</h1><div class="act2" style="justify-content:space-between">${btns()}${x}</div></div>`
+  return `<div class="mug l${level}" role="alertdialog" aria-label="${t}">${bigEyes()}<div class="mouth"><span class="m">${left()}</span><h1>${t}</h1><div style="display:flex;justify-content:center">${btns().replace('justify-content:inherit','justify-content:center')}</div>${x}</div></div>`
+}
+/* loud type: every line fills the note, and on the poster the letters stretch to fill the screen */
+function fit(){
+  if(look!=2)return
+  $$('.n .t').forEach(t=>{const W=t.clientWidth,z=+t.parentNode.className.match(/z(\d)/)[1],cap=[26,38,200,200][z]
+    ;[...t.children].forEach(s=>{s.style.fontSize='100px';s.style.fontSize=Math.min(cap,100*W/s.offsetWidth)+'px'})})
+  const h=$('.poster h1');if(!h)return
+  const L=[...h.children],W=h.clientWidth,H=h.clientHeight
+  let fs=H/L.length/.8*.98
+  L.forEach(s=>{s.style.fontSize='100px';s.style.fontStretch='50%';fs=Math.min(fs,100*W/s.offsetWidth)})
+  L.forEach(s=>{s.style.fontSize=fs+'px';let a=50,b=150;for(let i=0;i<9;i++){const m=(a+b)/2;s.style.fontStretch=m+'%';s.offsetWidth>W?b=m:a=m}s.style.fontStretch=a+'%'
+    if(s.offsetWidth<W*.97){const k=Math.min(W/s.offsetWidth,1.5);s.style.transformOrigin='0 50%';s.style.transform=`scaleX(${k})`}})
+}
+function render(){
+  const R=document.documentElement;R.dataset.look=look;R.dataset.theme=theme
+  $('#stage').innerHTML=desk()+stickies()+(screen=='add'?addView():screen=='yell'?yellView():'')+'<div id="toast" role="status"></div>'
+  const b=(k,v,on,at)=>`<button data-${at}="${k}" aria-pressed="${on}">${v}</button>`
+  $('#bar').innerHTML=`<div>${Object.entries(VARS).map(([k,v])=>b(k,v,k==vr,'vr')).join('')}</div><div>${Object.entries(SCREENS).map(([k,v])=>b(k,v,k==screen,'go')).join('')}</div><div><button data-do="theme">${theme=='light'?'Show dark':'Show light'}</button>${screen=='notes'?'<button data-do="time">Make time pass</button>':screen=='doing'?'':screen=='yell'?`<button data-do="ignore">Ignore it${level==3?' (start over)':''}</button>`:'<button data-do="demo">Dictate the example</button>'}</div>`
+  history.replaceState(null,'',`#${vr}-${screen}-${theme}${screen=='notes'&&step!=2?'-'+step:screen=='yell'&&level>1?'-'+level:''}`)
+  fit()
+}
+function speak(){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('Scrivere a club'+['','. Manca un\'ora.','. Adesso.','! Adesso! Muoviti!'][level]);u.lang='it-IT';u.volume=[0,.35,.7,1][level];u.rate=[1,1,1.05,1.15][level];speechSynthesis.speak(u)}
+function go(s){window.speechSynthesis?.cancel();screen=s;later=false;level=1;if((s=='yell'||s=='doing')&&gone){notes.splice(1,0,gone);gone=null}if(s=='add'){draft='';got=null}render();if(s=='yell')speak();if(s=='add')$('#in').focus()}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.x);toast.x=setTimeout(()=>$('#toast').classList.remove('on'),4000)}
+const upd=()=>{const g=$('#got');if(!g)return;g.innerHTML=gotView();const p=$('.peek');if(p){const hot=!!(got&&got.imp);p.classList.toggle('up',hot);p.innerHTML=face(hot?2:1)}}
+let typing
+const EX='Scrivere a club entro domani alle 2. Molto importante.'
+const acts={
+ theme(){theme=theme=='light'?'dark':'light';render()}, time(){step=(step+1)%4;render()}, later(){later=!later;render()},
+ ignore(){level=level%3+1;later=false;render();speak()}, start(){go('doing')}, done(){const n=club();if(n){notes.splice(notes.indexOf(n),1);gone=n}step=2;go('notes');toast('Finished: Scrivere a club')}, snooze(){go('notes');toast('It yells again later')},
+ imp(){got.imp=!got.imp;upd()}, when(){const o=[null,D(11,9),D(11,14),D(12,9)];got.due=o[(o.findIndex(x=>+x==+got.due)+1)%4];upd()},
+ demo(){clearInterval(typing);let i=0;typing=setInterval(()=>{const e=$('#in');if(!e){clearInterval(typing);return}draft=EX.slice(0,++i);e.value=draft;got=parse(draft);upd();if(i==EX.length)clearInterval(typing)},24)},
+ save(){if(!got||!got.t){$('#in').focus();return}const g=got;notes.push(N(g.t,g.due,30,30,1.5));go('notes');toast('Saved: '+g.t)}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset
+ if(s.moved){delete s.moved;return}
+ if(s.vr){vr=s.vr;render()}else if(s.go)go(s.go);else if(s.do)acts[s.do]();else if(s.i){const n=notes[s.i];go('add');draft=n.t;got={...n};$('#in').value=n.t;upd()}})
+document.addEventListener('input',e=>{if(e.target.id=='in'){clearInterval(typing);draft=e.target.value;got=parse(draft);upd()}})
+document.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='in'){e.preventDefault();acts.save()}if(e.key=='Escape'&&screen=='add')go('notes')})
+let drag
+document.addEventListener('pointerdown',e=>{const s=e.target.closest('.n');if(s)drag={s,x:e.clientX-s.offsetLeft,y:e.clientY-s.offsetTop,sx:e.clientX,sy:e.clientY}})
+document.addEventListener('pointermove',e=>{
+ $$('.pup').forEach(p=>{const r=p.getBoundingClientRect(),dx=e.clientX-r.x-r.width/2,dy=e.clientY-r.y-r.height/2,d=Math.hypot(dx,dy)||1,k=p.classList.contains('big-p')?22:5,f=Math.min(1,d/90);p.style.setProperty('--ex',dx/d*k*f+'px');p.style.setProperty('--ey',dy/d*k*f+'px')})
+ if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<6&&!drag.on)return;drag.on=1;drag.s.classList.add('drag')
+ const r=$('#stage').getBoundingClientRect(),n=notes[drag.s.dataset.i];n.x=(e.clientX-drag.x)/r.width*100;n.y=Math.max(4,(e.clientY-drag.y)/r.height*100);drag.s.style.left=n.x+'%';drag.s.style.top=n.y+'%'})
+document.addEventListener('pointerup',()=>{if(drag?.on){drag.s.dataset.moved=1;drag.s.classList.remove('drag')}drag=null})
+addEventListener('resize',fit)
+const h=location.hash.slice(1).split('-');if(VARS[h[0]])vr=h[0];if(SCREENS[h[1]])screen=h[1];if(h[2]=='dark')theme='dark';if(h[3]){if(screen=='yell')level=Math.min(3,+h[3]||1);else step=Math.min(3,+h[3]||0)}
+render()
+</script>
+</body>
+</html>
