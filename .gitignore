@@ -3,3 +3,5 @@
 build/
 *.xcodeproj
 Config/Local.xcconfig
+App/Info.plist
+App/Strillo.entitlements

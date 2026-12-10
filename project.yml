@@ -1,0 +1,46 @@
+name: Strillo
+options:
+  deploymentTarget:
+    macOS: "15.0"
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+packages:
+  StrilloCore:
+    path: Core
+targets:
+  Strillo:
+    type: application
+    platform: macOS
+    sources:
+      - App/Sources
+      - path: App/Resources
+        buildPhase: resources
+    dependencies:
+      - package: StrilloCore
+    entitlements:
+      path: App/Strillo.entitlements
+      properties:
+        com.apple.security.personal-information.calendars: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Strillo
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        StrilloCommit: $(STRILLO_COMMIT)
+        LSApplicationCategoryType: public.app-category.productivity
+        LSUIElement: true
+        ATSApplicationFontsPath: .
+        NSRemindersFullAccessUsageDescription: Strillo saves your notes in Reminders, so they also reach your iPhone.
+        NSHumanReadableCopyright: MIT License
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: one.tost.strillo
+        MARKETING_VERSION: 0.0.1-dev
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "6.0"
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        ENABLE_HARDENED_RUNTIME: true
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: true

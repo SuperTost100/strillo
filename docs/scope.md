@@ -1,6 +1,6 @@
 # Scope of the first version
 
-Urlo (working name) is a Mac notes app that keeps Tost's notes in sight and interrupts him until he acts. Tost agreed to the points below on 2026-12-10.
+Strillo, called Urlo in the mockups, is a Mac notes app that keeps Tost's notes in sight and interrupts him until he acts. Tost agreed to the points below on 2026-12-10.
 
 ## What it does
 
@@ -35,6 +35,11 @@ Urlo (working name) is a Mac notes app that keeps Tost's notes in sight and inte
 - Notes that can wait share one sleeping note in the corner.
 - The font and the colors stay as they are. `mockups/app/` is the reference for building.
 - **Public:** "this should be a public repo and a public tool. It's just useful. Why gatekeep it?" Nothing in the app may assume one person's language, voice or setup.
+
+## Decided before building
+
+- The name is Strillo.
+- The iPhone app and the iPhone shortcut come later, because they aren't a priority.
 
 ## What the checks on 2026-12-10 showed
 

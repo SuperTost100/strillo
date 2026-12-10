@@ -69,6 +69,17 @@ public struct YellSchedule: Sendable {
         return awake(last.addingTimeInterval(Self.repeatEvery))
     }
 
+    /// The note that should interrupt now: of those whose time has come, the one due first.
+    public func dueNow(_ notes: [Note], at now: Date, lastHandled: [Note.ID: Date]) -> Note? {
+        if quiet.contains(now, calendar: calendar) { return nil }
+        return notes
+            .filter { note in
+                guard !note.isJustANote, let last = lastHandled[note.id], let next = next(for: note, after: last) else { return false }
+                return next <= now
+            }
+            .min { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }
+    }
+
     private func awake(_ date: Date) -> Date {
         quiet.contains(date, calendar: calendar) ? quiet.wakeUp(after: date, calendar: calendar) : date
     }
