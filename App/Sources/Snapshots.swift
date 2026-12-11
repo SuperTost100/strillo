@@ -40,6 +40,8 @@ enum Snapshots {
             shot("open", EditorView(model: model, note: model.note(club.id)), size: small)
             shot("hello", HelloView(model: model))
             shot("finished", FinishedView(model: model), size: small)
+            shot("settings", SettingsView(model: model))
+            shot("morning", MorningView(model: model), size: small)
             if !dark {
                 shot("yell-1", YellView(model: model, yell: yell(1)), size: wide)
                 shot("yell-3-long", YellView(model: model, yell: yell(3, "Consegnare la relazione di chimica")), size: small)
@@ -53,7 +55,7 @@ enum Snapshots {
         func step(_ name: String, _ action: () async -> Void) async {
             await action()
             try? await Task.sleep(for: .milliseconds(700))
-            print("\n\(name): yell \(model.yell.map { "\($0.note.title) \($0.level)" } ?? "-"), doing \(model.doingNote?.title ?? "-")\(model.isAsking ? " asking" : ""), screen \(model.screen), toast \(model.toast?.text ?? "-"), notes \(model.notes.count), finished \(model.finished.count)")
+            print("\n\(name): yell \(model.yell.map { "\($0.note.title) \($0.level)" } ?? "-"), doing \(model.doingNote?.title ?? "-")\(model.isAsking ? " asking" : ""), screen \(model.screen), toast \(model.toast?.text ?? "-"), notes \(model.notes.count), finished \(model.finished.count), untimed \(model.untimed.map(\.title))")
             for window in NSApp.windows where window.isVisible && window is Panel {
                 let f = window.frame
                 print("  level \(window.level.rawValue)  \(Int(f.width))x\(Int(f.height)) at \(Int(f.minX)),\(Int(f.minY))")
@@ -81,6 +83,17 @@ enum Snapshots {
         }
         let later = Date().addingTimeInterval(11 * 60)
         await step("Start") {}
+        // A real call on this Mac, or the night, would hold the question back.
+        await step("The first unlock of the day") {
+            model.preferences.waitsDuringCalls = false
+            model.preferences.quietTo = model.preferences.quietFrom
+            model.askAboutUntimed()
+        }
+        await step("Pick a time") { await click("Pick a time") }
+        await step("In 1 hour") { await click("In 1 hour") }
+        await step("Just a note") { await click("Just a note") }
+        await step("Close") { await click("Close") }
+        await step("It asks once a day") { model.askAboutUntimed() }
         await step("Ten minutes later, if it isn't night") { model.tick(at: later) }
         await step("A yell begins") { model.begin(find("Write")) }
         await step("Later") { await click("Later") }
@@ -109,7 +122,7 @@ enum Snapshots {
         await step("Put back") { await click("Put back") }
         await step("Open the sleeping note") { model.screen = .none; model.isPileOpen = true }
         await step("Drag it") { model.pilePosition = CGPoint(x: 400, y: 900) }
-        await step("Open a note from it") { await click("Buy milk") }
+        await step("Open a note from it") { await click("Change the light bulb") }
         await step("Close it") { await click("Close") }
         await step("Everything done") { model.screen = .none; model.notes.forEach(model.finish) }
     }
@@ -148,7 +161,7 @@ enum Snapshots {
             var result: CFTypeRef?
             return AXUIElementCopyAttributeValue(element, name as CFString, &result) == .success ? result : nil
         }
-        if value(kAXRoleAttribute) as? String == kAXButtonRole, [value(kAXTitleAttribute), value(kAXDescriptionAttribute)].contains(where: { $0 as? String == text }) {
+        if value(kAXRoleAttribute) as? String == kAXButtonRole, [value(kAXTitleAttribute), value(kAXDescriptionAttribute)].contains(where: { ($0 as? String).map { $0 == text || $0.hasPrefix(text + ",") } ?? false }) {
             return AXUIElementPerformAction(element, kAXPressAction as CFString) == .success
         }
         return (value(kAXChildrenAttribute) as? [AXUIElement] ?? []).contains { press($0, text) }

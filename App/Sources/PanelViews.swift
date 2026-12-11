@@ -1,4 +1,3 @@
-import ServiceManagement
 import SwiftUI
 import StrilloCore
 
@@ -261,7 +260,7 @@ struct HelloView: View {
                 row("Hear how loud it gets") { Button("Yell at me") { model.testYell() }.buttonStyle(.pill(.outline, height: 36, size: 14)) }
             }
             Button("Add your first note") {
-                setLoginItem()
+                LoginItem.set(opensAtLogin, model: model)
                 model.closeHello(andAdd: true)
             }
             .buttonStyle(.pill(.primary))
@@ -286,14 +285,5 @@ struct HelloView: View {
         }
         .frame(minHeight: 56)
         .overlay(alignment: .top) { if !isFirst { Theme.line.frame(height: 1) } }
-    }
-
-    private func setLoginItem() {
-        do {
-            if opensAtLogin { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            // Unregistering an app that was never registered also lands here, and there's nothing to fix then.
-            if opensAtLogin { model.show("Strillo couldn't set itself to open when the Mac starts: \(error.localizedDescription)") }
-        }
     }
 }

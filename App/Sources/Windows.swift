@@ -242,6 +242,7 @@ final class Windows: NSObject, NSWindowDelegate {
         switch wanted {
         case .open(let id): panel.show(EditorView(model: model, note: model.note(id)))
         case .finished: panel.show(FinishedView(model: model))
+        case .morning: panel.show(MorningView(model: model))
         default: panel.show(EditorView(model: model))
         }
         panel.hasShadow = false

@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import SwiftUI
 import StrilloCore
 
 @main
@@ -24,6 +25,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var windows: Windows!
     private var statusItem: NSStatusItem!
     private var hotKeys: [HotKey] = []
+    private var settings: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let arguments = CommandLine.arguments
@@ -110,27 +112,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
-        let add = menu.addItem(withTitle: "Add a note", action: #selector(addNote), keyEquivalent: "n")
+        if model.access != .granted {
+            menu.addItem(withTitle: String(localized: "Strillo can't see your notes"), action: #selector(showHello), keyEquivalent: "")
+            menu.addItem(.separator())
+        } else if let caller = model.caller, model.isOnCall {
+            menu.addItem(withTitle: String(localized: "Notes hidden while \(caller) uses the microphone"), action: nil, keyEquivalent: "")
+            menu.addItem(.separator())
+        }
+        let add = menu.addItem(withTitle: String(localized: "Add a note"), action: #selector(addNote), keyEquivalent: "n")
         add.keyEquivalentModifierMask = [.control, .option]
-        menu.addItem(withTitle: "Finished notes", action: #selector(showFinished), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Finished notes"), action: #selector(showFinished), keyEquivalent: "")
         menu.addItem(.separator())
         switch model.voice.sergeant.state {
-        case .missing where Sergeant.canRun: menu.addItem(withTitle: "Get the sergeant's voice (2 GB)", action: #selector(getSergeant), keyEquivalent: "")
-        case .downloading(let done): menu.addItem(withTitle: "Getting the sergeant's voice, \(Int(done * 100))%", action: nil, keyEquivalent: "")
+        case .missing where Sergeant.canRun && model.preferences.voice == .sergeant:
+            menu.addItem(withTitle: String(localized: "Get the sergeant's voice (2 GB)"), action: #selector(getSergeant), keyEquivalent: "")
+        case .downloading(let done):
+            menu.addItem(withTitle: String(localized: "Getting the sergeant's voice, \(Int(done * 100))%"), action: nil, keyEquivalent: "")
         default: break
         }
-        menu.addItem(withTitle: "Yell at me", action: #selector(testYell), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Yell at me"), action: #selector(testYell), keyEquivalent: "")
+        menu.addItem(.separator())
+        menu.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",")
         menu.addItem(.separator())
         let info = Bundle.main.infoDictionary ?? [:]
         let version = (info["CFBundleShortVersionString"] as? String ?? "").replacingOccurrences(of: "-", with: " ")
         menu.addItem(withTitle: "Strillo \(version) (\(info["StrilloCommit"] as? String ?? ""))", action: nil, keyEquivalent: "")
-        menu.addItem(withTitle: "Quit Strillo", action: #selector(NSApplication.terminate), keyEquivalent: "")
+        menu.addItem(withTitle: String(localized: "Quit Strillo"), action: #selector(NSApplication.terminate), keyEquivalent: "")
         for item in menu.items where item.action != nil && item.action != #selector(NSApplication.terminate) { item.target = self }
     }
 
     @objc private func addNote() { model.add() }
     @objc private func testYell() { model.testYell() }
     @objc private func getSergeant() { Task { await model.getSergeant() } }
+    @objc private func showHello() { model.screen = .hello }
+
+    @objc func showSettings() {
+        if settings == nil {
+            let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            window.title = String(localized: "Strillo settings")
+            window.isReleasedWhenClosed = false
+            let content = NSHostingView(rootView: SettingsView(model: model))
+            content.sizingOptions = [.preferredContentSize]
+            window.contentView = content
+            window.center()
+            settings = window
+        }
+        NSApp.activate()
+        settings?.makeKeyAndOrderFront(nil)
+    }
+
     @objc private func showFinished() { model.screen = model.access == .granted ? .finished : .hello }
 
     /// Strillo has no menu bar of its own, but pasting only works when an Edit menu exists.
@@ -143,7 +173,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         edit.addItem(withTitle: "Paste", action: #selector(NSText.paste), keyEquivalent: "v")
         edit.addItem(withTitle: "Select All", action: #selector(NSText.selectAll), keyEquivalent: "a")
         let menu = NSMenu()
-        for submenu in [NSMenu(title: "Strillo"), edit] { menu.addItem(withTitle: submenu.title, action: nil, keyEquivalent: "").submenu = submenu }
+        let app = NSMenu(title: "Strillo")
+        app.addItem(withTitle: String(localized: "Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
+        app.addItem(withTitle: String(localized: "Close Window"), action: #selector(NSWindow.performClose), keyEquivalent: "w")
+        for submenu in [app, edit] { menu.addItem(withTitle: submenu.title, action: nil, keyEquivalent: "").submenu = submenu }
         return menu
     }
 }

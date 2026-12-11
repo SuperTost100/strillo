@@ -15,7 +15,7 @@ struct NoteState: Codable, Equatable {
 }
 
 @Observable final class AppModel {
-    enum Screen: Equatable { case none, hello, add, open(Note.ID), finished }
+    enum Screen: Equatable { case none, hello, add, open(Note.ID), finished, morning }
 
     struct Yell: Equatable {
         var note: Note
@@ -40,14 +40,15 @@ struct NoteState: Codable, Equatable {
         static func == (a: Toast, b: Toast) -> Bool { a.id == b.id }
     }
 
-    static let askAfter: TimeInterval = 25 * 60
     static let speakEvery: TimeInterval = 60
 
     private(set) var notes: [Note] = []
     private(set) var finished: [FinishedNote] = []
     private(set) var now = Date()
     private(set) var access: Access
-    private(set) var isOnCall = false
+    /// The app using the microphone, when one is.
+    private(set) var caller: String?
+    var isOnCall: Bool { preferences.waitsDuringCalls && caller != nil }
     private(set) var isAsking = false
     private(set) var toast: Toast?
     var yell: Yell?
@@ -59,7 +60,15 @@ struct NoteState: Codable, Equatable {
     private(set) var doing: Doing? { didSet { remember("doing", doing) } }
     private(set) var states: [Note.ID: NoteState] { didSet { remember("notes", states) } }
 
-    let schedule = YellSchedule()
+    var preferences: Preferences {
+        didSet {
+            remember("preferences", preferences)
+            apply(preferences, before: oldValue)
+        }
+    }
+
+    var schedule: YellSchedule { YellSchedule(quiet: QuietHours(start: preferences.quietFrom, end: preferences.quietTo)) }
+    private var askAfter: TimeInterval { TimeInterval(preferences.askAfterMinutes * 60) }
     @ObservationIgnored let voice = Voice()
     @ObservationIgnored private let store: NoteStore
     @ObservationIgnored private let defaults: UserDefaults
@@ -75,6 +84,8 @@ struct NoteState: Codable, Equatable {
         states = Self.recall("notes", defaults) ?? [:]
         doing = Self.recall("doing", defaults)
         pilePosition = Self.recall("pile", defaults)
+        preferences = Self.recall("preferences", defaults) ?? Preferences()
+        apply(preferences, before: nil)
         store.onChange = { [weak self] in Task { await self?.reload() } }
     }
 
@@ -88,13 +99,22 @@ struct NoteState: Codable, Equatable {
                     self?.isLocked = locked
                     if locked { self?.voice.hush() }
                     self?.tick()
+                    if !locked { self?.askAboutUntimed() }
                 }
             }
         }
         Task {
             await reload()
             tick()
+            askAboutUntimed()
         }
+    }
+
+    private func apply(_ new: Preferences, before old: Preferences?) {
+        voice.loudest = Float(new.loudest)
+        voice.prefersSergeant = new.voice == .sergeant
+        store.listName = new.list
+        if let old, old.list != new.list { Task { await reload() } }
     }
 
     // MARK: - Reading notes
@@ -112,7 +132,7 @@ struct NoteState: Codable, Equatable {
         prepareYells()
     }
 
-    private static let testTitle = "This is how I yell"
+    private static var testTitle: String { String(localized: "This is how I yell") }
 
     /// Has the sergeant record what he'll have to yell.
     private func prepareYells() {
@@ -139,7 +159,7 @@ struct NoteState: Codable, Equatable {
             note.snoozedUntil = state.snoozedUntil
             return note
         }
-        var state = NoteState(lastHandled: now)
+        var state = NoteState(lastHandled: now, isDeadline: note.isDeadline, isJustANote: note.isJustANote)
         if note.due == nil {
             let parsed = NoteParser().parse(note.title, now: now)
             if parsed.due != nil || parsed.isImportant {
@@ -163,6 +183,9 @@ struct NoteState: Codable, Equatable {
     var imminent: [Note] { doingNote != nil ? [] : notes.filter { $0.urgency(at: now) > .calm } }
 
     /// Notes that share the sleeping note.
+    /// Notes with no time that can still interrupt, which the first unlock of the day asks about.
+    var untimed: [Note] { notes.filter { $0.due == nil && !$0.isJustANote } }
+
     var waiting: [Note] {
         if let doingNote { return notes.filter { $0.id != doingNote.id } }
         return notes.filter { $0.urgency(at: now) == .calm }
@@ -221,11 +244,11 @@ struct NoteState: Codable, Equatable {
         screen = .none
         isAsking = false
         states[note.id]?.level = 0
-        doing = Doing(noteID: note.id, startedAt: Date(), askAt: Date().addingTimeInterval(Self.askAfter))
+        doing = Doing(noteID: note.id, startedAt: Date(), askAt: Date().addingTimeInterval(askAfter))
     }
 
     func keepDoing() {
-        doing?.askAt = Date().addingTimeInterval(Self.askAfter)
+        doing?.askAt = Date().addingTimeInterval(askAfter)
         isAsking = false
     }
 
@@ -242,7 +265,7 @@ struct NoteState: Codable, Equatable {
     func tick(at date: Date = Date()) {
         now = date
         access = store.access
-        isOnCall = Microphone.isOnCall
+        caller = Microphone.caller
         guard !isLocked else { return }
 
         if let current = yell {
@@ -275,6 +298,9 @@ struct NoteState: Codable, Equatable {
         voice.hush()
         yell?.isPickingTime = true
     }
+
+    /// Plays a yell without taking over the screen, for the settings.
+    func listen() { voice.yell(Self.testTitle, level: 2) }
 
     func testYell() {
         yell = Yell(note: Note(title: Self.testTitle), level: 1, lastSpoke: now, handledBefore: now, isTest: true)
@@ -315,6 +341,30 @@ struct NoteState: Codable, Equatable {
 
     // MARK: - Screens
 
+    /// Once a day, at the first unlock, asks when the notes without a time will get done.
+    func askAboutUntimed() {
+        let today = Calendar.current.startOfDay(for: Date())
+        let asked = defaults.object(forKey: "askedOn") as? Date
+        guard hasLoaded, access == .granted, yell == nil, doing == nil, screen == .none, !isOnCall, !untimed.isEmpty,
+              !schedule.quiet.contains(Date(), calendar: .current), asked.map({ $0 < today }) ?? true else { return }
+        defaults.set(Date(), forKey: "askedOn")
+        screen = .morning
+    }
+
+    /// Gives a note from the morning question a time. Nothing else about it changes.
+    func plan(_ note: Note, at date: Date) {
+        var note = note
+        note.due = date
+        note.isDeadline = false
+        save(note)
+    }
+
+    func makeJustANote(_ note: Note) {
+        var note = note
+        note.isJustANote = true
+        save(note)
+    }
+
     func add() {
         guard yell == nil else { return }
         isPileOpen = false
@@ -325,6 +375,8 @@ struct NoteState: Codable, Equatable {
         if access != .unknown { defaults.set(true, forKey: "saidHello") }
         screen = andAdd && access == .granted ? .add : .none
     }
+
+    func listNames() -> [String] { store.listNames() }
 
     func requestAccess() async {
         await store.requestAccess()

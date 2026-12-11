@@ -14,6 +14,9 @@ enum Access { case unknown, granted, denied }
 protocol NoteStore: AnyObject {
     var access: Access { get }
     var onChange: (() -> Void)? { get set }
+    /// The Reminders list that holds the notes.
+    var listName: String { get set }
+    func listNames() -> [String]
     func requestAccess() async
     /// Nil when the notes couldn't be read.
     func load() async -> [Note]?
@@ -26,8 +29,8 @@ protocol NoteStore: AnyObject {
 
 final class RemindersStore: NoteStore {
     var onChange: (() -> Void)?
+    var listName = Preferences.defaultList
     private let store = EKEventStore()
-    private static let listName = "Strillo"
 
     init() {
         NotificationCenter.default.addObserver(forName: .EKEventStoreChanged, object: store, queue: .main) { _ in
@@ -96,12 +99,14 @@ final class RemindersStore: NoteStore {
 
     private func find(_ id: String) -> EKReminder? { store.calendarItem(withIdentifier: id) as? EKReminder }
 
-    private var existingList: EKCalendar? { store.calendars(for: .reminder).first { $0.title == Self.listName } }
+    func listNames() -> [String] { access == .granted ? store.calendars(for: .reminder).map(\.title).sorted() : [] }
+
+    private var existingList: EKCalendar? { store.calendars(for: .reminder).first { $0.title == listName } }
 
     private func list() throws -> EKCalendar {
         if let list = existingList { return list }
         let list = EKCalendar(for: .reminder, eventStore: store)
-        list.title = Self.listName
+        list.title = listName
         list.source = store.defaultCalendarForNewReminders()?.source
         list.cgColor = CGColor(red: 1, green: 0.32, blue: 0.26, alpha: 1)
         try store.saveCalendar(list, commit: true)
@@ -119,6 +124,8 @@ final class RemindersStore: NoteStore {
 final class MemoryStore: NoteStore {
     let access = Access.granted
     var onChange: (() -> Void)?
+    var listName = Preferences.defaultList
+    func listNames() -> [String] { [listName] }
     private var notes: [String: Note]
     private var done: [FinishedNote] = []
 

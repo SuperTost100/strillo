@@ -1,3 +1,4 @@
+import AppKit
 import AVFoundation
 import CoreAudio
 import NaturalLanguage
@@ -5,6 +6,9 @@ import NaturalLanguage
 /// Yells a note in the language it's written in: as the sergeant when that recording exists, or else with a system voice, distorted.
 final class Voice {
     var isMuted = false
+    /// The loudest yell, from the settings. Quieter levels scale down from it.
+    var loudest: Float = 1
+    var prefersSergeant = true
     let sergeant = Sergeant()
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
@@ -14,8 +18,8 @@ final class Voice {
     func yell(_ title: String, level: Int) {
         hush()
         guard !isMuted else { return }
-        let volume: Float = [0.75, 0.9, 1][min(max(level, 1), 3) - 1]
-        if let file = sergeant.recording(title, level: level) { return play(file, volume) }
+        let volume: Float = [0.75, 0.9, 1][min(max(level, 1), 3) - 1] * loudest
+        if prefersSergeant, let file = sergeant.recording(title, level: level) { return play(file, volume) }
         let language = Self.language(of: title)
         let mine = current
         distort(Self.line(title, level: level, language: language), language: language) { file in
@@ -132,17 +136,28 @@ enum Microphone {
     /// Dictation and Siri use the microphone too, but nobody is on a call.
     private static let notCalls = ["wispr", "whisper", "dictation", "com.apple.CoreSpeech", "com.apple.assistantd", "com.apple.Siri", "com.apple.SpeechRecognition"]
 
-    static var isOnCall: Bool {
+    /// The name of an app that is listening, so the menu can say why the notes are hidden. Nil when none is.
+    static var caller: String? {
         let system = AudioObjectID(kAudioObjectSystemObject)
         var address = address(kAudioHardwarePropertyProcessObjectList), size = UInt32(0)
-        guard AudioObjectGetPropertyDataSize(system, &address, 0, nil, &size) == noErr, size > 0 else { return false }
+        guard AudioObjectGetPropertyDataSize(system, &address, 0, nil, &size) == noErr, size > 0 else { return nil }
         var processes = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
-        guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &processes) == noErr else { return false }
-        return processes.contains { process in
+        guard AudioObjectGetPropertyData(system, &address, 0, nil, &size, &processes) == noErr else { return nil }
+        let listening = processes.first { process in
             guard isListening(process) else { return false }
             let id = bundleID(process)
             return !notCalls.contains { id.localizedCaseInsensitiveContains($0) }
         }
+        return listening.map(name)
+    }
+
+    /// Web pages listen through a helper process that has no name of its own.
+    private static func name(_ process: AudioObjectID) -> String {
+        var address = address(kAudioProcessPropertyPID), pid = pid_t(0), size = UInt32(MemoryLayout<pid_t>.size)
+        if AudioObjectGetPropertyData(process, &address, 0, nil, &size, &pid) == noErr, let app = NSRunningApplication(processIdentifier: pid)?.localizedName {
+            return app
+        }
+        return bundleID(process).contains("WebKit") ? String(localized: "a web page") : String(localized: "another app")
     }
 
     private static func isListening(_ process: AudioObjectID) -> Bool {
