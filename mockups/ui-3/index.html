@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Strillo, UI round 3: the font</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=Anton&family=Permanent+Marker&display=swap">
+<link rel="stylesheet" href="../app/style.css">
+<style>
+/* Anton and Permanent Marker come in one weight, so the browser must not fake a bold one. */
+html[data-font=anton],html[data-font=marker]{font-synthesis:none}
+html[data-font=anton] :is(.n .t,.mouth h1,.morning h1,.hello h1,.cards h2),html[data-font=marker] :is(.n .t,.mouth h1,.morning h1,.hello h1,.cards h2){letter-spacing:.01em}
+#pickfont{font-weight:600}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<nav id="bar" aria-label="Mockup controls"></nav>
+<script src="../app/app.js"></script>
+<script>
+const FONTS = {
+  bricolage: ['1. Bricolage Grotesque (now)', '"Bricolage Grotesque"'],
+  rounded: ['2. SF Pro Rounded (the Mac\'s own)', 'ui-rounded, "SF Pro Rounded"'],
+  anton: ['3. Anton (poster)', 'Anton'],
+  marker: ['4. Permanent Marker (handwritten)', '"Permanent Marker"'],
+}
+let font = new URLSearchParams(location.search).get('font') || 'bricolage'
+if (!FONTS[font]) font = 'bricolage'
+function apply() {
+  document.documentElement.style.setProperty('--brand', FONTS[font][1] + ', var(--sys)')
+  document.documentElement.dataset.font = font
+}
+function addPicker() {
+  const bar = document.getElementById('bar')
+  if (bar.querySelector('#pickfont')) return
+  const pick = document.createElement('select')
+  pick.id = 'pickfont'
+  pick.setAttribute('aria-label', 'Font')
+  pick.innerHTML = Object.entries(FONTS).map(([k, v]) => `<option value="${k}" ${k == font ? 'selected' : ''}>${v[0]}</option>`).join('')
+  pick.onchange = () => {
+    font = pick.value
+    apply()
+    const url = new URL(location)
+    url.searchParams.set('font', font)
+    history.replaceState(null, '', url)
+  }
+  bar.insertBefore(pick, bar.querySelector('.sp'))
+}
+new MutationObserver(addPicker).observe(document.getElementById('bar'), { childList: true })
+apply()
+addPicker()
+</script>
+</body>
+</html>

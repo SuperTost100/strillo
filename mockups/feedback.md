@@ -60,3 +60,13 @@ Three looks (paper, loud type, face) on three screens (notes, add a note, it yel
 | Chill notes | "One sleeping" | One sleeping note in the corner |
 | Font and colors | "Yes" | Settled, and the full mockup comes next |
 | Public | "this should be a public repo and a public tool" | Public once it works and the README preview is approved |
+
+## After testing 0.0.3 dev
+
+| Topic | What Tost said | Meaning |
+| --- | --- | --- |
+| Font | "the font is so ai" | Bricolage Grotesque goes back to a round of its own |
+
+## What UI round 3 shows
+
+The full mockup with a font picker in the bottom bar. The options are Bricolage Grotesque (now), SF Pro Rounded, Anton and Permanent Marker. Only the note titles, the yell and the headings change, because the rest already uses the system font.
