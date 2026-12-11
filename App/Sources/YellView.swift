@@ -84,7 +84,7 @@ struct YellView: View {
                     Button("Do it now") { yell.isTest ? model.endYell() : model.startDoing(yell.note) }
                         .buttonStyle(.pill(.white, height: 62, size: 22))
                         .keyboardShortcut(.return, modifiers: .command)
-                    Button("Later") { model.yell?.isPickingTime = true }.buttonStyle(.pill(.outline))
+                    Button("Later") { model.pickTime() }.buttonStyle(.pill(.outline))
                     Button("Already done") { yell.isTest ? model.endYell() : model.finish(yell.note) }.buttonStyle(.pill())
                 }
             }

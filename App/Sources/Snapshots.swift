@@ -114,6 +114,34 @@ enum Snapshots {
         await step("Everything done") { model.screen = .none; model.notes.forEach(model.finish) }
     }
 
+    /// Downloads the sergeant if needed, then makes yells without playing them: `Strillo --yells <folder> <title>...`.
+    static func yells(into folder: URL, _ titles: [String]) async throws {
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let voice = Voice()
+        let watcher = Task {
+            while !Task.isCancelled {
+                print(voice.sergeant.state)
+                try? await Task.sleep(for: .seconds(10))
+            }
+        }
+        try await voice.sergeant.download()
+        watcher.cancel()
+        print("state", voice.sergeant.state)
+        let start = Date()
+        voice.sergeant.prepare(titles)
+        for (n, title) in titles.enumerated() {
+            for level in 1...3 {
+                while voice.sergeant.recording(title, level: level) == nil, Date().timeIntervalSince(start) < 300 { try await Task.sleep(for: .milliseconds(200)) }
+                guard let file = voice.sergeant.recording(title, level: level) else { print("FAILED", title, level); continue }
+                print(String(format: "%.1f s", Date().timeIntervalSince(start)), title, level)
+                try? FileManager.default.copyItem(at: file, to: folder.appending(path: "\(n)-\(level).wav"))
+            }
+            let language = Voice.language(of: title)
+            let file = await withCheckedContinuation { done in voice.distort(Voice.line(title, level: 1, language: language), language: language) { done.resume(returning: $0) } }
+            try? FileManager.default.copyItem(at: file, to: folder.appending(path: "\(n)-distorted.wav"))
+        }
+    }
+
     /// Presses a button of another app, the way VoiceOver does.
     static func press(_ element: AXUIElement, _ text: String) -> Bool {
         func value(_ name: String) -> CFTypeRef? {

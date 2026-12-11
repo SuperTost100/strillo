@@ -5,6 +5,12 @@ import StrilloCore
 @main
 enum Main {
     static func main() {
+        if CommandLine.arguments.contains("--make-yells") {
+            Task {
+                do { try await Sergeant.makeYells(); exit(0) } catch { exit(1) }
+            }
+            dispatchMain()
+        }
         let app = NSApplication.shared
         let delegate = AppDelegate()
         app.delegate = delegate
@@ -29,6 +35,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         if let i = arguments.firstIndex(of: "--press"), i + 2 < arguments.count, let pid = pid_t(arguments[i + 1]) {
             exit(Snapshots.press(AXUIElementCreateApplication(pid), arguments[i + 2]) ? 0 : 1)
+        }
+        if let i = arguments.firstIndex(of: "--yells"), i + 2 < arguments.count {
+            Task {
+                do { try await Snapshots.yells(into: URL(fileURLWithPath: arguments[i + 1]), Array(arguments[(i + 2)...])) } catch { print(error) }
+                NSApp.terminate(nil)
+            }
+            return
         }
         let isRehearsal = arguments.contains("--rehearse")
         if isRehearsal {
@@ -76,6 +89,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         ]
     }
 
+    func applicationWillTerminate(_ notification: Notification) { model?.voice.sergeant.stop() }
+
     func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
         model.add()
         return false
@@ -99,6 +114,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         add.keyEquivalentModifierMask = [.control, .option]
         menu.addItem(withTitle: "Finished notes", action: #selector(showFinished), keyEquivalent: "")
         menu.addItem(.separator())
+        switch model.voice.sergeant.state {
+        case .missing where Sergeant.canRun: menu.addItem(withTitle: "Get the sergeant's voice (2 GB)", action: #selector(getSergeant), keyEquivalent: "")
+        case .downloading(let done): menu.addItem(withTitle: "Getting the sergeant's voice, \(Int(done * 100))%", action: nil, keyEquivalent: "")
+        default: break
+        }
+        menu.addItem(withTitle: "Yell at me", action: #selector(testYell), keyEquivalent: "")
+        menu.addItem(.separator())
         let info = Bundle.main.infoDictionary ?? [:]
         let version = (info["CFBundleShortVersionString"] as? String ?? "").replacingOccurrences(of: "-", with: " ")
         menu.addItem(withTitle: "Strillo \(version) (\(info["StrilloCommit"] as? String ?? ""))", action: nil, keyEquivalent: "")
@@ -107,6 +129,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func addNote() { model.add() }
+    @objc private func testYell() { model.testYell() }
+    @objc private func getSergeant() { Task { await model.getSergeant() } }
     @objc private func showFinished() { model.screen = model.access == .granted ? .finished : .hello }
 
     /// Strillo has no menu bar of its own, but pasting only works when an Edit menu exists.

@@ -109,6 +109,25 @@ struct NoteState: Codable, Equatable {
         if let y = yell, !y.isTest, note(y.note.id) == nil { endYell() }
         if case .open(let id) = screen, note(id) == nil { screen = .none }
         finished = await store.finished()
+        prepareYells()
+    }
+
+    private static let testTitle = "This is how I yell"
+
+    /// Has the sergeant record what he'll have to yell.
+    private func prepareYells() {
+        guard !voice.isMuted else { return }
+        voice.sergeant.prepare(notes.filter { $0.due != nil && !$0.isJustANote }.map(\.title) + [Self.testTitle])
+    }
+
+    func getSergeant() async {
+        do {
+            try await voice.sergeant.download()
+            prepareYells()
+            show("The sergeant is ready")
+        } catch {
+            show("The sergeant's voice didn't download: \(error.localizedDescription)")
+        }
     }
 
     /// Adds what the store doesn't know. A note that was added on the iPhone gets its sentence read here.
@@ -231,7 +250,7 @@ struct NoteState: Codable, Equatable {
             if isOnCall || schedule.quiet.contains(now, calendar: .current) {
                 states[current.note.id]?.lastHandled = current.handledBefore
                 endYell()
-            } else if now.timeIntervalSince(current.lastSpoke) >= Self.speakEvery {
+            } else if now.timeIntervalSince(current.lastSpoke) >= Self.speakEvery * (current.isPickingTime ? 3 : 1) {
                 speak(level: current.level + 1)
             }
             return
@@ -251,8 +270,14 @@ struct NoteState: Codable, Equatable {
         speak(level: state.level + 1)
     }
 
+    /// Goes quiet while the user says when, so the yell doesn't end up in the dictation.
+    func pickTime() {
+        voice.hush()
+        yell?.isPickingTime = true
+    }
+
     func testYell() {
-        yell = Yell(note: Note(title: "This is how I yell"), level: 1, lastSpoke: now, handledBefore: now, isTest: true)
+        yell = Yell(note: Note(title: Self.testTitle), level: 1, lastSpoke: now, handledBefore: now, isTest: true)
         speak(level: 1)
     }
 

@@ -1,7 +1,8 @@
 #!/bin/sh
-# Builds build/Strillo.app. Needs Xcode and XcodeGen (brew install xcodegen).
+# Builds build/Strillo.app. Needs Xcode, XcodeGen (brew install xcodegen) and Apple's Metal compiler (xcodebuild -downloadComponent MetalToolchain).
 set -e
 cd "$(dirname "$0")/.."
+rm -rf build/Strillo.app
 xcodegen generate --quiet
 xcodebuild -project Strillo.xcodeproj -scheme Strillo -configuration "${1:-Release}" -destination 'generic/platform=macOS' \
   -derivedDataPath build/derived CONFIGURATION_BUILD_DIR="$PWD/build" \
