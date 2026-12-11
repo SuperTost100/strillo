@@ -1,0 +1,13 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSRemindersFullAccessUsageDescription" : {
+      "comment" : "Why Strillo asks for Reminders",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Strillo saves your notes in Reminders, so they also reach your iPhone." } },
+        "it" : { "stringUnit" : { "state" : "translated", "value" : "Strillo salva le tue note in Promemoria, così arrivano anche sull'iPhone." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

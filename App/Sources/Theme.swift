@@ -155,37 +155,41 @@ enum When {
 
     static func span(_ seconds: TimeInterval) -> String {
         let m = Int((abs(seconds) / 60).rounded())
-        let parts = [(m / 1440, "d"), (m % 1440 / 60, "h"), (m >= 1440 ? 0 : m % 60, "min")].filter { $0.0 > 0 }.map { "\($0.0) \($0.1)" }
-        return parts.isEmpty ? "0 min" : parts.joined(separator: " ")
+        let days = m / 1440, hours = m % 1440 / 60, minutes = m >= 1440 ? 0 : m % 60
+        var parts: [String] = []
+        if days > 0 { parts.append(String(localized: "\(days) d")) }
+        if hours > 0 { parts.append(String(localized: "\(hours) h")) }
+        if minutes > 0 { parts.append(String(localized: "\(minutes) min")) }
+        return parts.isEmpty ? String(localized: "\(0) min") : parts.joined(separator: " ")
     }
 
     static func short(_ note: Note, _ now: Date) -> String? {
-        guard let due = note.due else { return note.isJustANote ? "Just a note" : nil }
+        guard let due = note.due else { return note.isJustANote ? String(localized: "Just a note") : nil }
         let left = due.timeIntervalSince(now)
-        if left < 0 { return "Late by \(span(left))" }
-        return left < 86400 ? "\(time(due)), \(span(left)) left" : full(due)
+        if left < 0 { return String(localized: "Late by \(span(left))") }
+        return left < 86400 ? String(localized: "\(time(due)), \(span(left)) left") : full(due)
     }
 
     static func yell(_ note: Note, _ now: Date) -> String {
-        guard let due = note.due else { return "No time set" }
+        guard let due = note.due else { return String(localized: "No time set") }
         let left = due.timeIntervalSince(now)
-        return left < 0 ? "Late by \(span(left))" : "\(span(left)) left, due \(full(due))"
+        return left < 0 ? String(localized: "Late by \(span(left))") : String(localized: "\(span(left)) left, due \(full(due))")
     }
 
     /// What Strillo will do about a note, in one sentence.
     static func plan(_ note: Note, _ schedule: YellSchedule, _ now: Date) -> String {
-        if note.isJustANote { return "Stays on screen and never interrupts you." }
-        guard let due = note.due else { return "Stays on screen without interrupting you." }
+        if note.isJustANote { return String(localized: "Stays on screen and never interrupts you.") }
+        guard let due = note.due else { return String(localized: "Stays on screen and interrupts you once a day.") }
         let planned = schedule.planned(for: note).filter { $0 > now }
-        guard !planned.isEmpty else { return "Yells every 10 minutes until you act." }
+        guard !planned.isEmpty else { return String(localized: "Yells every 10 minutes until you act.") }
         var days: [(day: String, times: [String])] = []
         for date in planned {
             if days.last?.day == day(date) { days[days.count - 1].times.append(time(date)) } else { days.append((day(date), [time(date)])) }
         }
         let text = days.map { d in
-            let at = "at " + d.times.joined(separator: ", ")
-            return d.day == day(due) && (days.count > 1 || d.day == day(now)) ? at : "on \(d.day) \(at)"
+            let times = d.times.formatted(.list(type: .and))
+            return d.day == day(due) && (days.count > 1 || d.day == day(now)) ? String(localized: "at \(times)") : String(localized: "on \(d.day) at \(times)")
         }
-        return "Yells \(text.joined(separator: " and ")), then every 10 minutes until you act."
+        return String(localized: "Yells \(text.formatted(.list(type: .and))), then every 10 minutes until you act.")
     }
 }

@@ -1,5 +1,6 @@
 name: Strillo
 options:
+  developmentLanguage: en
   deploymentTarget:
     macOS: "15.0"
 configFiles:
@@ -39,6 +40,7 @@ targets:
         ATSApplicationFontsPath: .
         NSRemindersFullAccessUsageDescription: Strillo saves your notes in Reminders, so they also reach your iPhone.
         NSHumanReadableCopyright: MIT License
+        CFBundleLocalizations: [en, it]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: one.tost.strillo
@@ -51,3 +53,5 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         DEPLOYMENT_POSTPROCESSING: true
         COMBINE_HIDPI_IMAGES: true
+        SWIFT_EMIT_LOC_STRINGS: true
+        LOCALIZATION_PREFERS_STRING_CATALOGS: true

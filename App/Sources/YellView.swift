@@ -68,7 +68,7 @@ struct YellView: View {
         let size = yell.isPickingTime ? min(max(min(w * 0.07, h * 0.1), 34), 104)
             : long ? min(max(min(w * 0.064, h * 0.09), 30), 92) : min(max(min(w * 0.105, h * 0.15), 40), 150)
         return VStack(spacing: min(max(h * 0.022, 8), 24)) {
-            Text(yell.isTest ? "No note is due" : When.yell(yell.note, model.now)).font(.system(size: 18, weight: .semibold))
+            Text(yell.isTest ? String(localized: "No note is due") : When.yell(yell.note, model.now)).font(.system(size: 18, weight: .semibold))
             Text(yell.note.title)
                 .font(Theme.brand(size, 800))
                 .environment(\._lineHeightMultiple, 0.82)

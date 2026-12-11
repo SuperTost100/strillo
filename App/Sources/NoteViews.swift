@@ -69,7 +69,7 @@ struct PileFaceView: View {
         .opacity(0.7)
         .contentShape(.capsule)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count == 1 ? "1 note can wait" : "\(count) notes can wait")
+        .accessibilityLabel(count == 1 ? String(localized: "1 note can wait") : String(localized: "\(count) notes can wait"))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -85,7 +85,7 @@ struct PileView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 FaceView(mood: .asleep, ink: Theme.quietText).frame(width: 34)
-                Text(notes.isEmpty ? "Nothing to do" : model.doingNote != nil ? "After this one" : "\(notes.count) can wait").font(.system(size: 13, weight: .semibold))
+                Text(notes.isEmpty ? String(localized: "Nothing to do") : model.doingNote != nil ? String(localized: "After this one") : String(localized: "\(notes.count) can wait")).font(.system(size: 13, weight: .semibold))
                 Spacer()
                 Button { model.isPileOpen = false } label: {
                     Image(systemName: "xmark").font(.system(size: 11, weight: .semibold)).frame(width: 28, height: 28).contentShape(.rect)
@@ -151,7 +151,7 @@ struct DoingView: View {
         let asking = model.isAsking
         VStack(alignment: .leading, spacing: 0) {
             FaceView(mood: .happy).frame(width: asking ? 130 : 96).padding(.bottom, 10)
-            Text(asking ? "Is it finished?" : note.title)
+            Text(asking ? String(localized: "Is it finished?") : note.title)
                 .font(Theme.brand(asking ? 38 : 28, 750))
                 .environment(\._lineHeightMultiple, 0.9)
                 .lineLimit(4)

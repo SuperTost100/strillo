@@ -33,10 +33,10 @@ struct TimePicker: View {
     private var options: [(String, Date)] {
         let calendar = Calendar.current
         func at(_ hour: Int, _ day: Date) -> Date { calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day)! }
-        var list = [("In 15 minutes", now.addingTimeInterval(900)), ("In 1 hour", now.addingTimeInterval(3600))]
-        if calendar.component(.hour, from: now) < 19 { list.append(("Tonight at \(When.time(at(20, now)))", at(20, now))) }
+        var list = [(String(localized: "In 15 minutes"), now.addingTimeInterval(900)), (String(localized: "In 1 hour"), now.addingTimeInterval(3600))]
+        if calendar.component(.hour, from: now) < 19 { list.append((String(localized: "Tonight at \(When.time(at(20, now)))"), at(20, now))) }
         let tomorrow = at(9, calendar.date(byAdding: .day, value: 1, to: now)!)
-        list.append(("Tomorrow at \(When.time(tomorrow))", tomorrow))
+        list.append((String(localized: "Tomorrow at \(When.time(tomorrow))"), tomorrow))
         return list
     }
 
@@ -46,7 +46,7 @@ struct TimePicker: View {
                 ForEach(options, id: \.0) { label, date in Button(label) { pick(date) }.buttonStyle(.chip()) }
                 if offersNoTime { Button("No time") { pick(nil) }.buttonStyle(.chip()) }
             }
-            TextField("", text: $text, prompt: Text(missed ? "I didn't catch a time. Try tomorrow at 9" : "Or say when, like tomorrow at 9")
+            TextField("", text: $text, prompt: Text(missed ? String(localized: "I didn't catch a time. Try tomorrow at 9") : String(localized: "Or say when, like tomorrow at 9"))
                 .foregroundStyle(isInMouth ? Color(hex: 0x6a6a6a) : Theme.muted))
                 .textFieldStyle(.plain)
                 .font(.system(size: 16))
@@ -140,13 +140,13 @@ struct EditorView: View {
         }
     }
 
-    private func field(_ label: String, _ text: Binding<String>) -> some View {
+    private func field(_ label: LocalizedStringKey, _ text: Binding<String>) -> some View {
         TextField("", text: text, prompt: Text(label).foregroundStyle(Theme.muted), axis: .vertical)
             .textFieldStyle(.plain)
             .font(Theme.brand(26, 600))
             .lineLimit(1...5)
             .focused($isFocused)
-            .accessibilityLabel(label)
+            .accessibilityLabel(Text(label))
     }
 
     private func box(@ViewBuilder _ content: () -> some View) -> some View {
@@ -158,8 +158,8 @@ struct EditorView: View {
 
     @ViewBuilder private var details: some View {
         Flow {
-            Button(note.due.map(When.full) ?? "No time set") { isPicking.toggle() }.buttonStyle(.chip())
-            Button(note.isImportant ? "Very important" : "Normal") { note.isImportant.toggle() }.buttonStyle(.chip(note.isImportant ? Theme.amber : nil))
+            Button(note.due.map(When.full) ?? String(localized: "No time set")) { isPicking.toggle() }.buttonStyle(.chip())
+            Button(note.isImportant ? String(localized: "Very important") : String(localized: "Normal")) { note.isImportant.toggle() }.buttonStyle(.chip(note.isImportant ? Theme.amber : nil))
             if note.due == nil {
                 Button("Just a note") { note.isJustANote.toggle() }
                     .buttonStyle(.chip(note.isJustANote ? Theme.amber : nil))
@@ -181,7 +181,7 @@ struct EditorView: View {
         guard !note.title.isEmpty else { return isFocused = true }
         guard model.save(note) else { return }
         model.screen = .none
-        model.show("Saved: \(note.title)")
+        model.show(String(localized: "Saved: \(note.title)"))
     }
 
     /// Keeps the changes made to an open note.
@@ -274,7 +274,7 @@ struct HelloView: View {
         .background(Theme.surface)
     }
 
-    private func row(_ title: String, _ detail: String? = nil, isFirst: Bool = false, @ViewBuilder _ control: () -> some View) -> some View {
+    private func row(_ title: LocalizedStringKey, _ detail: LocalizedStringKey? = nil, isFirst: Bool = false, @ViewBuilder _ control: () -> some View) -> some View {
         HStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)

@@ -1,0 +1,1202 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "": {
+      "shouldTranslate": false
+    },
+    "%@ left, due %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ left, due %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mancano %1$@, scade %2$@"
+          }
+        }
+      }
+    },
+    "%@ yells again at %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ yells again at %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ urlerà di nuovo alle %2$@"
+          }
+        }
+      }
+    },
+    "%@ yells again on %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ yells again on %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ urlerà di nuovo %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@ left": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@, %2$@ left"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@, mancano %2$@"
+          }
+        }
+      }
+    },
+    "%lld": {
+      "shouldTranslate": false
+    },
+    "%lld can wait": {
+      "localizations": {
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld in attesa"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld in attesa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld d": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld g"
+          }
+        }
+      }
+    },
+    "%lld h": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld h"
+          }
+        }
+      }
+    },
+    "%lld min": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        }
+      }
+    },
+    "%lld notes can wait": {
+      "localizations": {
+        "it": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld nota può aspettare"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld note possono aspettare"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1 hour": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 ora"
+          }
+        }
+      }
+    },
+    "1 note can wait": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 nota può aspettare"
+          }
+        }
+      }
+    },
+    "2 GB, made on this Mac. Until then, Strillo uses the Mac's voice.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 GB, e le urla vengono create su questo Mac. Fino ad allora, Strillo usa la voce del Mac."
+          }
+        }
+      }
+    },
+    "25 minutes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "25 minuti"
+          }
+        }
+      }
+    },
+    "45 minutes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "45 minuti"
+          }
+        }
+      }
+    },
+    "Add a note": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi una nota"
+          }
+        }
+      }
+    },
+    "Add your first note": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aggiungi la prima nota"
+          }
+        }
+      }
+    },
+    "After this one": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dopo questa"
+          }
+        }
+      }
+    },
+    "Allow": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti"
+          }
+        }
+      }
+    },
+    "Allowed": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consentito"
+          }
+        }
+      }
+    },
+    "Already done": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Già fatto"
+          }
+        }
+      }
+    },
+    "Ask if I've finished after": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedimi se ho finito dopo"
+          }
+        }
+      }
+    },
+    "Ask me tomorrow": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiedimelo domani"
+          }
+        }
+      }
+    },
+    "Asks if you've finished at %lld:00": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti chiede se hai finito a %lld:00"
+          }
+        }
+      }
+    },
+    "Back": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indietro"
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        }
+      }
+    },
+    "Close": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi"
+          }
+        }
+      }
+    },
+    "Close Window": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chiudi finestra"
+          }
+        }
+      }
+    },
+    "Delete": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elimina"
+          }
+        }
+      }
+    },
+    "Deleted: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminata: %@"
+          }
+        }
+      }
+    },
+    "Details": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dettagli"
+          }
+        }
+      }
+    },
+    "Do it now": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fallo ora"
+          }
+        }
+      }
+    },
+    "Download": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica"
+          }
+        }
+      }
+    },
+    "Emergency exit": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uscita di emergenza"
+          }
+        }
+      }
+    },
+    "Emergency exit: ⌃ ⌥ ⌘ Esc": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uscita di emergenza: ⌃ ⌥ ⌘ Esc"
+          }
+        }
+      }
+    },
+    "Every note has a plan": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ogni nota ha un piano"
+          }
+        }
+      }
+    },
+    "Finished": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ho finito"
+          }
+        }
+      }
+    },
+    "Finished notes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note finite"
+          }
+        }
+      }
+    },
+    "Finished: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finita: %@"
+          }
+        }
+      }
+    },
+    "General": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Generali"
+          }
+        }
+      }
+    },
+    "Get the sergeant's voice": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica la voce del sergente"
+          }
+        }
+      }
+    },
+    "Get the sergeant's voice (2 GB)": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scarica la voce del sergente (2 GB)"
+          }
+        }
+      }
+    },
+    "Getting the sergeant's voice": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scaricamento della voce del sergente"
+          }
+        }
+      }
+    },
+    "Getting the sergeant's voice, %lld%%": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scaricamento della voce del sergente, %lld%%"
+          }
+        }
+      }
+    },
+    "Hear how loud it gets": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senti quanto urla forte"
+          }
+        }
+      }
+    },
+    "I didn't catch a time. Try tomorrow at 9": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ho capito l'orario. Prova con domani alle 9"
+          }
+        }
+      }
+    },
+    "I'll yell until you do it": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ti urlo finché non lo fai"
+          }
+        }
+      }
+    },
+    "In 1 hour": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fra 1 ora"
+          }
+        }
+      }
+    },
+    "In 15 minutes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fra 15 minuti"
+          }
+        }
+      }
+    },
+    "Is it finished?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hai finito?"
+          }
+        }
+      }
+    },
+    "It needs access to Reminders, where your notes are saved. Turn it on in System Settings, under Privacy & Security.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gli serve l'accesso a Promemoria, dove sono salvate le note. Attivalo in Impostazioni di Sistema, sotto Privacy e sicurezza."
+          }
+        }
+      }
+    },
+    "Just a note": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo una nota"
+          }
+        }
+      }
+    },
+    "Late by %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In ritardo di %@"
+          }
+        }
+      }
+    },
+    "Later": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Più tardi"
+          }
+        }
+      }
+    },
+    "Let Strillo use Reminders": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Consenti a Strillo di usare Promemoria"
+          }
+        }
+      }
+    },
+    "Listen": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ascolta"
+          }
+        }
+      }
+    },
+    "Loudest volume": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume massimo"
+          }
+        }
+      }
+    },
+    "No note is due": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessuna nota è in scadenza"
+          }
+        }
+      }
+    },
+    "No time": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun orario"
+          }
+        }
+      }
+    },
+    "No time set": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nessun orario"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normale"
+          }
+        }
+      }
+    },
+    "Note": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nota"
+          }
+        }
+      }
+    },
+    "Notes hidden while %@ uses the microphone": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Note nascoste finché %@ usa il microfono"
+          }
+        }
+      }
+    },
+    "Notes you finish appear here.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qui compaiono le note che finisci."
+          }
+        }
+      }
+    },
+    "Nothing to do": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niente da fare"
+          }
+        }
+      }
+    },
+    "Open System Settings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Impostazioni di Sistema"
+          }
+        }
+      }
+    },
+    "Open when the Mac starts": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri all'avvio del Mac"
+          }
+        }
+      }
+    },
+    "Or say when, like tomorrow at 9": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oppure di' quando, per esempio domani alle 9"
+          }
+        }
+      }
+    },
+    "Pick a time": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scegli un orario"
+          }
+        }
+      }
+    },
+    "Put back": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rimetti"
+          }
+        }
+      }
+    },
+    "Quit Strillo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esci da Strillo"
+          }
+        }
+      }
+    },
+    "Reminders list": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elenco di Promemoria"
+          }
+        }
+      }
+    },
+    "Save note": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salva la nota"
+          }
+        }
+      }
+    },
+    "Saved: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salvata: %@"
+          }
+        }
+      }
+    },
+    "Say or type what you have to do, and when.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di' o scrivi cosa devi fare, e quando."
+          }
+        }
+      }
+    },
+    "Say when": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Di' quando"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni…"
+          }
+        }
+      }
+    },
+    "Shortcuts": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbreviazioni da tastiera"
+          }
+        }
+      }
+    },
+    "Sleep": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonno"
+          }
+        }
+      }
+    },
+    "Stay quiet from": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stai zitto dalle"
+          }
+        }
+      }
+    },
+    "Stays on screen and interrupts you once a day.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resta sullo schermo e ti interrompe una volta al giorno."
+          }
+        }
+      }
+    },
+    "Stays on screen and never interrupts you.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resta sullo schermo e non ti interrompe mai."
+          }
+        }
+      }
+    },
+    "Still on it": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ci sto ancora lavorando"
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ferma"
+          }
+        }
+      }
+    },
+    "Strillo can't see your notes": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strillo non vede le tue note"
+          }
+        }
+      }
+    },
+    "Strillo couldn't set itself to open when the Mac starts: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strillo non è riuscito a impostare l'apertura all'avvio del Mac: %@"
+          }
+        }
+      }
+    },
+    "Strillo settings": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impostazioni di Strillo"
+          }
+        }
+      }
+    },
+    "That didn't work: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ha funzionato: %@"
+          }
+        }
+      }
+    },
+    "The Mac's voice, distorted": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La voce del Mac, distorta"
+          }
+        }
+      }
+    },
+    "The sergeant": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il sergente"
+          }
+        }
+      }
+    },
+    "The sergeant is ready": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il sergente è pronto"
+          }
+        }
+      }
+    },
+    "The sergeant needs a Mac with 16 GB of memory, so this Mac uses its own voice.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il sergente richiede un Mac con 16 GB di memoria, quindi questo Mac usa la sua voce."
+          }
+        }
+      }
+    },
+    "The sergeant's voice didn't download: %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La voce del sergente non si è scaricata: %@"
+          }
+        }
+      }
+    },
+    "This is how I yell": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ecco come urlo"
+          }
+        }
+      }
+    },
+    "Tomorrow at %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Domani alle %@"
+          }
+        }
+      }
+    },
+    "Tonight at %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stasera alle %@"
+          }
+        }
+      }
+    },
+    "Undo": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annulla"
+          }
+        }
+      }
+    },
+    "Very important": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Molto importante"
+          }
+        }
+      }
+    },
+    "Voice": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voce"
+          }
+        }
+      }
+    },
+    "Wait while I'm on a call": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aspetta mentre sono in chiamata"
+          }
+        }
+      }
+    },
+    "What do you have to do?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cosa devi fare?"
+          }
+        }
+      }
+    },
+    "When another app uses the microphone.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando un'altra app usa il microfono."
+          }
+        }
+      }
+    },
+    "When will you do these?": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quando le farai?"
+          }
+        }
+      }
+    },
+    "Yell at me": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urlami contro"
+          }
+        }
+      }
+    },
+    "Yelling": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urla"
+          }
+        }
+      }
+    },
+    "Yells %@, then every 10 minutes until you act.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urla %@, poi ogni 10 minuti finché non agisci."
+          }
+        }
+      }
+    },
+    "Yells every 10 minutes until you act.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Urla ogni 10 minuti finché non agisci."
+          }
+        }
+      }
+    },
+    "You've been on \"%@\" for %lld minutes.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "You've been on \"%1$@\" for %2$lld minutes."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stai lavorando a \"%1$@\" da %2$lld minuti."
+          }
+        }
+      }
+    },
+    "Your notes are saved there, so they reach your iPhone.": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le note vengono salvate lì, così arrivano anche sull'iPhone."
+          }
+        }
+      }
+    },
+    "a web page": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "una pagina web"
+          }
+        }
+      }
+    },
+    "another app": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "un'altra app"
+          }
+        }
+      }
+    },
+    "at %@": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alle %@"
+          }
+        }
+      }
+    },
+    "on %@ at %@": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "on %1$@ at %2$@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ alle %2$@"
+          }
+        }
+      }
+    },
+    "to": {
+      "localizations": {
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "alle"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

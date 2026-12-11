@@ -146,7 +146,7 @@ struct MorningView: View {
         let notes = model.untimed
         VStack(spacing: 22) {
             FaceView(mood: notes.isEmpty ? .happy : .asleep, ink: ink).frame(width: 130)
-            Text(notes.isEmpty ? "Every note has a plan" : "When will you do these?")
+            Text(notes.isEmpty ? String(localized: "Every note has a plan") : String(localized: "When will you do these?"))
                 .font(Theme.brand(52, 800))
                 .multilineTextAlignment(.center)
             if notes.count > 6 {
@@ -154,7 +154,7 @@ struct MorningView: View {
             } else {
                 cards(notes)
             }
-            Button(notes.isEmpty ? "Close" : "Ask me tomorrow") { model.screen = .none }
+            Button(notes.isEmpty ? String(localized: "Close") : String(localized: "Ask me tomorrow")) { model.screen = .none }
                 .buttonStyle(.pill(scheme == .dark ? .white : .ink))
                 .keyboardShortcut(.cancelAction)
         }

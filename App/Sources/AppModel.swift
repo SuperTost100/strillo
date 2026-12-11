@@ -144,9 +144,9 @@ struct NoteState: Codable, Equatable {
         do {
             try await voice.sergeant.download()
             prepareYells()
-            show("The sergeant is ready")
+            show(String(localized: "The sergeant is ready"))
         } catch {
-            show("The sergeant's voice didn't download: \(error.localizedDescription)")
+            show(String(localized: "The sergeant's voice didn't download: \(error.localizedDescription)"))
         }
     }
 
@@ -215,7 +215,7 @@ struct NoteState: Codable, Equatable {
             try store.delete(note.id)
             notes.removeAll { $0.id == note.id }
             if doing?.noteID == note.id { doing = nil; isAsking = false }
-            show("Deleted: \(note.title)") { self.save(note) }
+            show(String(localized: "Deleted: \(note.title)")) { self.save(note) }
         }
     }
 
@@ -225,7 +225,7 @@ struct NoteState: Codable, Equatable {
             notes.removeAll { $0.id == note.id }
             if doing?.noteID == note.id { doing = nil; isAsking = false }
             endYell()
-            show("Finished: \(note.title)") { self.putBack(note.id) }
+            show(String(localized: "Finished: \(note.title)")) { self.putBack(note.id) }
             Task { await reload() }
         }
     }
@@ -336,7 +336,7 @@ struct NoteState: Codable, Equatable {
         guard save(note) else { return }
         let time = schedule.next(for: note, after: Date()) ?? date
         let today = Calendar.current.isDateInToday(time)
-        show("\(note.title) yells again \(today ? "at \(When.time(time))" : "on \(When.full(time))")")
+        show(today ? String(localized: "\(note.title) yells again at \(When.time(time))") : String(localized: "\(note.title) yells again on \(When.full(time))"))
     }
 
     // MARK: - Screens
@@ -405,7 +405,7 @@ struct NoteState: Codable, Equatable {
             try work()
             return true
         } catch {
-            show("That didn't work: \(error.localizedDescription)")
+            show(String(localized: "That didn't work: \(error.localizedDescription)"))
             return false
         }
     }
