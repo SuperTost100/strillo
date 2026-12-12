@@ -22,7 +22,7 @@ While one note is being done, all the others move into the sleeping note.
 
 ## Type
 
-- **Bricolage Grotesque** for note titles and headings. It's open source (SIL Open Font License), so the app can ship it.
+- **SF Pro Rounded** for note titles, the yell and headings. It's the system font's rounded design, so the app doesn't ship a font file.
 - **The system font** for everything else, with tabular figures for times.
 
 ## Color

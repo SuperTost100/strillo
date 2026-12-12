@@ -46,6 +46,10 @@ Strillo, called Urlo in the mockups, is a Mac notes app that keeps Tost's notes 
 - **The sleeping note is closed until it's clicked.** "The notes that can wait are too prominent and cannot be moved." It's now a small face with a number, which opens into the list and can be dragged anywhere.
 - **The voice is a furious sergeant**, made on the Mac by a model that takes a 2 GB download. Without the download, Strillo uses the Mac's own voice, distorted. Tost chose it from four samples because the first voice was "not that aggressive".
 
+## Changed on 2026-12-12, after testing 0.0.3 dev
+
+- **Note titles, the yell and headings use SF Pro Rounded**, the Mac's own rounded font, instead of Bricolage Grotesque, which looked "so ai". Tost chose it in UI round 3 over Anton and Permanent Marker. Colors, faces and buttons stay as they are.
+
 ## What the checks on 2026-12-10 showed
 
 Six sentences were tested on Tost's Mac (macOS 27.2).

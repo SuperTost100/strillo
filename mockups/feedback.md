@@ -70,3 +70,5 @@ Three looks (paper, loud type, face) on three screens (notes, add a note, it yel
 ## What UI round 3 shows
 
 The full mockup with a font picker in the bottom bar. The options are Bricolage Grotesque (now), SF Pro Rounded, Anton and Permanent Marker. Only the note titles, the yell and the headings change, because the rest already uses the system font.
+
+Tost chose SF Pro Rounded and kept the rest of the look as it is.

@@ -36,14 +36,10 @@ enum Theme {
 
     static let ease = Animation.timingCurve(0.23, 1, 0.32, 1, duration: 0.35)
 
-    /// Bricolage Grotesque, a variable font, at any weight from 200 to 800.
+    /// SF Pro Rounded, the system font's rounded design, at a CSS-style weight from 100 to 900.
     static func brand(_ size: CGFloat, _ weight: CGFloat) -> Font {
-        let wght = 0x7767_6874, opsz = 0x6f70_737a
-        let descriptor = CTFontDescriptorCreateWithAttributes([
-            kCTFontNameAttribute: "BricolageGrotesque-96ptExtraBold",
-            kCTFontVariationAttribute: [wght: weight, opsz: min(max(size, 12), 96)],
-        ] as CFDictionary)
-        return Font(CTFontCreateWithFontDescriptor(descriptor, size, nil))
+        let weights: [(CGFloat, Font.Weight)] = [(150, .ultraLight), (250, .thin), (350, .light), (450, .regular), (550, .medium), (650, .semibold), (750, .bold), (850, .heavy)]
+        return .system(size: size, weight: weights.first { weight < $0.0 }?.1 ?? .black, design: .rounded)
     }
 }
 

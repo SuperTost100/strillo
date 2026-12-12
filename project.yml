@@ -37,14 +37,13 @@ targets:
         StrilloCommit: $(STRILLO_COMMIT)
         LSApplicationCategoryType: public.app-category.productivity
         LSUIElement: true
-        ATSApplicationFontsPath: .
         NSRemindersFullAccessUsageDescription: Strillo saves your notes in Reminders, so they also reach your iPhone.
         NSHumanReadableCopyright: MIT License
         CFBundleLocalizations: [en, it]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: one.tost.strillo
-        MARKETING_VERSION: 0.0.4-dev
+        MARKETING_VERSION: 0.0.5-dev
         CURRENT_PROJECT_VERSION: 1
         ARCHS: arm64
         SWIFT_VERSION: "6.0"
