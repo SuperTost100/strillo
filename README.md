@@ -73,7 +73,7 @@ build/Strillo.app/Contents/MacOS/Strillo --demo --mute
 
 ## Your data
 
-Your notes are reminders in a list called Strillo in Apple Reminders, so iCloud carries them to your iPhone and you can pick another list in Settings. Strillo has no server, no account and no analytics.
+Your notes are reminders in a list called Strillo in Apple Reminders, and you can pick another list in Settings. Strillo makes the list in your default Reminders account, so the notes reach your iPhone when that account is iCloud. Strillo has no server, no account and no analytics.
 
 - **Voice download:** the [Qwen3-TTS model](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-Base-8bit) comes from Hugging Face, only when you start the download. Every yell is then made on your Mac.
 - **Calls:** Strillo reads which apps are using the microphone from macOS. It never records or listens.
@@ -81,7 +81,7 @@ Your notes are reminders in a list called Strillo in Apple Reminders, so iCloud 
 ## Develop
 
 ```bash
-cd Core && swift test                                 # the sentence reader and the yell schedule
+(cd Core && swift test)                               # the sentence reader and the yell schedule
 scripts/build.sh Debug                                # a debug build, which adds the test modes below
 build/Strillo.app/Contents/MacOS/Strillo --snapshot shots   # draws every screen to PNG files
 ```

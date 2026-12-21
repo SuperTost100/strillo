@@ -18,6 +18,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: swift test
         working-directory: Core
 
@@ -26,6 +28,8 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - run: brew install xcodegen
       # MLX compiles Metal shaders, and the runner's Xcode doesn't include the Metal compiler.
       - run: xcodebuild -downloadComponent MetalToolchain
